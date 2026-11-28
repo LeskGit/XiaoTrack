@@ -346,7 +346,7 @@ Extrait du MCD (détail dans `mcd-v1.md`) :
 | `GET /exercises` | Catalogue visible : fournis + les miens, avec mes préférences, **archivés compris**, triés par nom. Le front filtre les archivés et met les favoris en tête (§7.3) |
 | `POST /exercises` | Créer un exercice perso |
 | `PATCH /exercises/:id` | Modifier nom / description d'un exercice perso (profil seulement s'il n'a jamais servi) |
-| `PUT /exercises/:id/preferences` | Poser `state` et `defaultRestSeconds` (upsert : PUT car idempotent, la ligne est créée ou remplacée) |
+| `PATCH /exercises/:id/preferences` | Poser `state` et/ou `defaultRestSeconds` (upsert : la ligne est créée si besoin). PATCH et non PUT (2026-11-28) : la vue renvoie le repos déjà résolu (90), un PUT obligerait le front à le renvoyer et transformerait « pas de préférence » en choix explicite. `defaultRestSeconds: null` = revenir au défaut ; pas de borne haute. Exercice non visible → 404 |
 
 ### 8.2 Module `workout-sessions`
 

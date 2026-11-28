@@ -5,6 +5,7 @@ import type { Exercise } from '../generated/prisma/client';
 import type { CreateExerciseDto } from './dto/create-exercise.dto';
 import { DEFAULT_REST_SECONDS, NO_PREFERENCES } from './exercises.constants';
 import type { UpdateExerciseDto } from './dto/update-exercise.dto';
+import type { UpdatePreferencesDto } from './dto/update-preferences.dto';
 
 @Injectable()
 export class ExercisesService {
@@ -58,6 +59,25 @@ export class ExercisesService {
         });
 
         return this.toView(updated, userId, userPreferences.at(0) ?? NO_PREFERENCES);
+    }
+
+    async updatePreferences(userId: string, exerciseId: string, dto: UpdatePreferencesDto): Promise<ExerciseView> {
+        // Provided or mine: never someone else's personal exercise
+        const exercise = await this.prisma.exercise.findFirst({
+            where: { id: exerciseId, OR: [{ ownerId: null }, { ownerId: userId }] },
+        });
+
+        if (!exercise) throw new NotFoundException('Exercise not found');
+
+        // Creates the row the first time a preference is set, updates it afterwards
+        const preferences = await this.prisma.userExercise.upsert({
+            where: { userId_exerciseId: { userId, exerciseId } },
+            create: { ...dto, userId, exerciseId },
+            update: dto,
+            select: { state: true, defaultRestSeconds: true },
+        });
+
+        return this.toView(exercise, userId, preferences);
     }
 
     private toView({ slug, ownerId, ...exercise }: Exercise, userId: string, preferences: ExercisePreferences): ExerciseView {

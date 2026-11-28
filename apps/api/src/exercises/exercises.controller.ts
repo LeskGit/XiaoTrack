@@ -4,6 +4,7 @@ import { CurrentUserId } from '../auth/current-user.decorator';
 import { ExercisesService } from './exercises.service';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
+import { UpdatePreferencesDto } from './dto/update-preferences.dto';
 
 // Every route of this controller needs a logged-in user
 @UseGuards(AuthGuard)
@@ -31,6 +32,15 @@ export class ExercisesController {
         @Body() dto: UpdateExerciseDto
     ) {
         return this.exercisesService.updateExercise(userId, id, dto);
+    }
+
+    @Patch(':id/preferences')
+    updateExercisePreferences(
+        @CurrentUserId() userId: string,
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: UpdatePreferencesDto
+    ) {
+        return this.exercisesService.updatePreferences(userId, id, dto);
     }
 }
 
