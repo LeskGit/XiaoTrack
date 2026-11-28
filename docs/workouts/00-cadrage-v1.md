@@ -332,6 +332,8 @@ Extrait du MCD (détail dans `mcd-v1.md`) :
 | Utilisateur connecté | Décorateur `@CurrentUserId()` |
 | Protection des routes | `@UseGuards(AuthGuard)` sur chaque controller (passage à un guard global + `@Public()` encore ouvert, §10) |
 | Format de réponse | À plat : les champs de l'exercice + `isOwn` + les préférences (`state`, `defaultRestSeconds`) ; `slug` et `ownerId` jamais renvoyés |
+| Repos par défaut renvoyé | Déjà résolu par l'API (`defaultRestSeconds` = la préférence, sinon `DEFAULT_REST_SECONDS` = 90) ; en base, `null` = pas de préférence |
+| Filtre des archivés et tri des favoris (2026-11-28) | `GET /exercises` renvoie **tout** (petit catalogue borné, un seul cache côté front) ; le **front** filtre les archivés et met les favoris en tête. La vraie garantie est côté serveur : ajouter un exercice archivé à une séance est refusé (`POST /sessions/:id/exercises`, 409). À revoir seulement si le catalogue devient grand (pagination) |
 
 ---
 
@@ -341,7 +343,7 @@ Extrait du MCD (détail dans `mcd-v1.md`) :
 
 | Route | Rôle |
 |---|---|
-| `GET /exercises` | Catalogue visible : fournis + les miens, avec mes préférences. Archivés exclus par défaut, inclus avec un filtre |
+| `GET /exercises` | Catalogue visible : fournis + les miens, avec mes préférences, **archivés compris**, triés par nom. Le front filtre les archivés et met les favoris en tête (§7.3) |
 | `POST /exercises` | Créer un exercice perso |
 | `PATCH /exercises/:id` | Modifier nom / description d'un exercice perso (profil seulement s'il n'a jamais servi) |
 | `PUT /exercises/:id/preferences` | Poser `state` et `defaultRestSeconds` (upsert : PUT car idempotent, la ligne est créée ou remplacée) |

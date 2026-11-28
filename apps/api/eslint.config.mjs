@@ -29,7 +29,8 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',
-      "prettier/prettier": ["error", { endOfLine: "auto" }],
+      // Formatting (indentation, quotes, line length...) is not a lint error: `npm run format` stays available on demand
+      "prettier/prettier": "off",
     },
   },
 );

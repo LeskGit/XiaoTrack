@@ -1,4 +1,10 @@
-import type { Exercise } from '../generated/prisma/client';
+import type { Exercise, UserExercise } from '../generated/prisma/client';
+
+/**
+ * One user's preferences on one exercise, as stored in the database.
+ * defaultRestSeconds null = no preference (the app default applies).
+ */
+export type ExercisePreferences = Pick<UserExercise, 'state' | 'defaultRestSeconds'>;
 
 /**
  * An exercise as the API sends it, seen by one user.
@@ -6,5 +12,7 @@ import type { Exercise } from '../generated/prisma/client';
  */
 export type ExerciseView = Omit<Exercise, 'slug' | 'ownerId'> & {
   isOwn: boolean;
-  note: string | null;
+  state: ExercisePreferences['state'];
+  defaultRestSeconds: number
 };
+
