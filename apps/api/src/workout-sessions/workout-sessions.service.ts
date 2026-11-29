@@ -8,6 +8,7 @@ import { SessionAction } from './session-access.constants';
 import type { UpdateSessionDto } from './dto/update-session.dto';
 import type { FinishSessionDto } from './dto/finish-session.dto';
 import { SessionExerciseStatus, SessionStatus } from '../generated/prisma/enums';
+import { withSetViews } from './session-set-view';
 
 @Injectable()
 export class WorkoutSessionsService {
@@ -129,7 +130,7 @@ export class WorkoutSessionsService {
 
         if (!session) throw new NotFoundException('Session not found');
 
-        return session;
+        return { ...session, sessionExercises: session.sessionExercises.map(withSetViews) };
     }
 
     // Filled by the server when the front sends no title : "Workout" + the planned day, or today

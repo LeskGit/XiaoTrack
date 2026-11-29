@@ -22,12 +22,24 @@ export class SessionAccessService {
     async getOwnedSessionExercise(userId: string, sessionExerciseId: string) {
         const sessionExercise = await this.prisma.sessionExercise.findFirst({
             where: { id: sessionExerciseId, workoutSession: { ownerId: userId }},
-            include: { workoutSession: true },
+            include: { workoutSession: true, exercise: { select: { measureType: true } } },
         })
 
         if (!sessionExercise) throw new NotFoundException("Session exercise not found");
 
         return sessionExercise;
+    }
+
+    // The set with its exercise and session. 404 if the session is not mine
+    async getOwnedSet(userId: string, setId: string) {
+        const set = await this.prisma.sessionSet.findFirst({
+            where: { id: setId, sessionExercise: { workoutSession: { ownerId: userId } } },
+            include: { sessionExercise: { include: { workoutSession: true } } },
+        });
+
+        if (!set) throw new NotFoundException("Set not found");
+
+        return set;
     }
 
     assertAllowed(session: WorkoutSession, action: SessionAction): void {

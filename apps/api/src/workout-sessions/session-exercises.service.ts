@@ -8,6 +8,7 @@ import { UserExerciseState } from "../generated/prisma/enums";
 import { DEFAULT_SET_COUNT } from "./sessions.constants";
 import { ReorderSessionExercisesDto } from "./dto/reorder-session-exercises.dto";
 import { UpdateSessionExerciseDto } from "./dto/update-session-exercise.dto";
+import { withSetViews } from "./session-set-view";
 
 // What the session screen needs for one exercise
 const SESSION_EXERCISE_INCLUDE = {
@@ -43,7 +44,7 @@ export class SessionExercisesService {
         })
         const setCount = dto.setCount ?? DEFAULT_SET_COUNT;
 
-        return await this.prisma.sessionExercise.create({
+        const sessionExercise = await this.prisma.sessionExercise.create({
             data: {
                 workoutSessionId: sessionId,
                 exerciseId: exercise.id,
@@ -61,6 +62,8 @@ export class SessionExercisesService {
             },
             include: SESSION_EXERCISE_INCLUDE,
         });
+
+        return withSetViews(sessionExercise);
     }
 
     async reorderExercises(userId: string, sessionId: string, dto: ReorderSessionExercisesDto) {
@@ -93,11 +96,13 @@ export class SessionExercisesService {
             this.access.assertAllowed(workoutSession, SessionAction.Record);
         }
 
-        return this.prisma.sessionExercise.update({
+        const sessionExercise = await this.prisma.sessionExercise.update({
             where: { id: sessionExerciseId },
             data: dto,
             include: SESSION_EXERCISE_INCLUDE,
         });
+
+        return withSetViews(sessionExercise);
     }
 
     // PLANNED only: during the session, an exercise not done is SKIPPED, never deleted
