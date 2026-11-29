@@ -19,6 +19,17 @@ export class SessionAccessService {
         return session;
     }
 
+    async getOwnedSessionExercise(userId: string, sessionExerciseId: string) {
+        const sessionExercise = await this.prisma.sessionExercise.findFirst({
+            where: { id: sessionExerciseId, workoutSession: { ownerId: userId }},
+            include: { workoutSession: true },
+        })
+
+        if (!sessionExercise) throw new NotFoundException("Session exercise not found");
+
+        return sessionExercise;
+    }
+
     assertAllowed(session: WorkoutSession, action: SessionAction): void {
         if (!ALLOWED_STATUSES[action].includes(session.status)) {
             throw new ConflictException(`Action "${action}" is not allowed while the session is ${session.status}`)

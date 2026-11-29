@@ -3,6 +3,7 @@ import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from "class-validato
 
 // Both optional: the end screen can be skipped
 export class FinishSessionDto {
+    
     @IsOptional()
     @IsInt()
     @Min(1)
