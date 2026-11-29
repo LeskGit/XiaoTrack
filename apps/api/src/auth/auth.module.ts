@@ -5,6 +5,8 @@ import { UsersModule } from '../users/users.module';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { SESSION_DURATION_SECONDS } from './auth.constants';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthGuard } from './auth.guard';
 
 @Module({
   imports: [UsersModule,
@@ -16,9 +18,10 @@ import { SESSION_DURATION_SECONDS } from './auth.constants';
       }),
     }),
   ],
-  providers: [AuthService],
+  providers: [
+    AuthService,
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
   controllers: [AuthController],
-  // AuthGuard needs JwtService: any module that imports AuthModule can then use @UseGuards(AuthGuard)
-  exports: [JwtModule],
 })
 export class AuthModule {}

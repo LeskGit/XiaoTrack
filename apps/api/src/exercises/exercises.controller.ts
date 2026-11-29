@@ -1,13 +1,10 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/auth.guard';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { ExercisesService } from './exercises.service';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { UpdatePreferencesDto } from './dto/update-preferences.dto';
 
-// Every route of this controller needs a logged-in user
-@UseGuards(AuthGuard)
 @Controller('exercises')
 export class ExercisesController {
     constructor(private readonly exercisesService: ExercisesService) {}
