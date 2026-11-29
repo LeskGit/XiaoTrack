@@ -7,14 +7,21 @@ export const SessionAction = {
     EditPlan: "editPlan",
     Record: "record",
     DeleteSession: "deleteSession",
+    Start: "start",
+    Finish: "finish",
+    Reopen: "reopen",
 } as const;
 
 export type SessionAction = typeof SessionAction[keyof typeof SessionAction];
 
-// DONE is in no list: a finished session is frozen
+// DONE only allows reopen: a finished session is frozen
 export const ALLOWED_STATUSES: Record<SessionAction, readonly SessionStatus[]> = {
     editInfo: [SessionStatus.PLANNED, SessionStatus.IN_PROGRESS],
     editPlan: [SessionStatus.PLANNED],
     record: [SessionStatus.IN_PROGRESS],
     deleteSession: [SessionStatus.PLANNED, SessionStatus.IN_PROGRESS],
+    // Transitions
+    start: [SessionStatus.PLANNED],
+    finish: [SessionStatus.IN_PROGRESS],
+    reopen: [SessionStatus.DONE],
 };

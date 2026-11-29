@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
+import { FinishSessionDto } from './dto/finish-session.dto';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { WorkoutSessionsService } from './workout-sessions.service';
 
@@ -37,5 +38,28 @@ export class WorkoutSessionsController {
     @HttpCode(HttpStatus.NO_CONTENT)
     deleteSession(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
         return this.sessionService.deleteSession(userId, id);
+    }
+
+    // Transitions create nothing: 200, not the 201 a POST returns by default
+    @Post(':id/start')
+    @HttpCode(HttpStatus.OK)
+    startSession(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.sessionService.startSession(userId, id);
+    }
+
+    @Post(':id/finish')
+    @HttpCode(HttpStatus.OK)
+    finishSession(
+        @CurrentUserId() userId: string,
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: FinishSessionDto,
+    ) {
+        return this.sessionService.finishSession(userId, id, dto);
+    }
+
+    @Post(':id/reopen')
+    @HttpCode(HttpStatus.OK)
+    reopenSession(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.sessionService.reopenSession(userId, id);
     }
 }

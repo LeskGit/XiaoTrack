@@ -6,6 +6,8 @@ import { TITLE_DATE_FORMAT } from './sessions.constants';
 import { SessionAccessService } from './session-access.service';
 import { SessionAction } from './session-access.constants';
 import type { UpdateSessionDto } from './dto/update-session.dto';
+import type { FinishSessionDto } from './dto/finish-session.dto';
+import { SessionExerciseStatus, SessionStatus } from '../generated/prisma/enums';
 
 @Injectable()
 export class WorkoutSessionsService {
@@ -45,6 +47,54 @@ export class WorkoutSessionsService {
 
         await this.prisma.workoutSession.delete({
             where: { ownerId: userId, id: sessionId },
+        });
+    }
+
+    async startSession(userId: string, sessionId: string): Promise<WorkoutSession> {
+        const session = await this.access.getOwnedSession(userId, sessionId);
+        this.access.assertAllowed(session, SessionAction.Start);
+        await this.access.assertNoOtherInProgress(userId, sessionId);
+
+        return this.prisma.workoutSession.update({
+            where: { id: sessionId },
+            data: { status: SessionStatus.IN_PROGRESS, startedAt: new Date() },
+        });
+    }
+
+    // PENDING exercises become SKIPPED; endedAt is only set the first time (a Reopen keeps it)
+    async finishSession(userId: string, sessionId: string, dto: FinishSessionDto): Promise<WorkoutSession> {
+        const session = await this.access.getOwnedSession(userId, sessionId);
+        this.access.assertAllowed(session, SessionAction.Finish);
+
+        // Both writes or neither
+        const [, finished] = await this.prisma.$transaction([
+            this.prisma.sessionExercise.updateMany({
+                where: { workoutSessionId: sessionId, status: SessionExerciseStatus.PENDING },
+                data: { status: SessionExerciseStatus.SKIPPED },
+            }),
+            this.prisma.workoutSession.update({
+                where: { id: sessionId },
+                data: {
+                    status: SessionStatus.DONE,
+                    endedAt: session.endedAt ?? new Date(),
+                    feeling: dto.feeling,
+                    notes: dto.notes,
+                },
+            }),
+        ]);
+
+        return finished;
+    }
+
+    // Fixing a mistake is not training: startedAt and endedAt stay as they are
+    async reopenSession(userId: string, sessionId: string): Promise<WorkoutSession> {
+        const session = await this.access.getOwnedSession(userId, sessionId);
+        this.access.assertAllowed(session, SessionAction.Reopen);
+        await this.access.assertNoOtherInProgress(userId, sessionId);
+
+        return this.prisma.workoutSession.update({
+            where: { id: sessionId },
+            data: { status: SessionStatus.IN_PROGRESS },
         });
     }
 
