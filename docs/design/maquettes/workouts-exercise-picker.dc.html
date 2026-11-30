@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add exercise</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="shared/xt-tokens.css">
+<link rel="stylesheet" href="ds/xiaotrack/components/bundle.css">
+<link rel="stylesheet" href="shared/xt-modern.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+.pick{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:0 16px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.pick + .pick{border-top:1px solid var(--line)}
+.radio{width:22px;height:22px;flex-shrink:0;border-radius:50%;border:2px solid var(--line-strong);box-sizing:border-box;display:grid;place-items:center;color:transparent}
+.pick.is-on .radio{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.sheet{position:absolute;left:12px;right:12px;bottom:16px;padding:14px 14px 14px 20px;border-radius:24px;background:var(--surface);box-shadow:var(--shadow-float);display:flex;flex-direction:column;gap:12px}
+</style>
+</helmet>
+<div class="xt-canvas" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-sans);">
+
+  <div class="m-top">
+    <a href="workouts-session-planned.dc.html" class="m-icon" aria-label="Close without adding">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+  </div>
+
+  <div class="m-head" style="padding-bottom: 14px;">
+    <span class="m-sub">Leg day</span>
+    <h1 class="m-title">Add exercise</h1>
+  </div>
+
+  <div style="flex-shrink: 0; padding: 0 16px 12px; display: flex; flex-direction: column; gap: 12px;">
+    <label style="position: relative; display: block;">
+      <span style="position: absolute; left: 18px; top: 15px; color: var(--ink-muted);" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg></span>
+      <input class="m-field" style="padding-left: 46px;" placeholder="Search" aria-label="Search exercises" value="{{q}}" onInput="{{search}}">
+    </label>
+    <div class="m-chips" role="group" aria-label="Filter">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+        <button class="{{f.cls}}" onClick="{{f.pick}}" aria-pressed="{{f.on}}">{{f.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <main class="m-main" style="padding-bottom: 170px;">
+    <div class="m-card" role="radiogroup" aria-label="Exercise to add">
+      <sc-for list="{{items}}" as="ex" hint-placeholder-count="8">
+        <button class="{{ex.cls}}" onClick="{{ex.pick}}" role="radio" aria-checked="{{ex.on}}">
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+            <span style="display: flex; align-items: center; gap: 6px;">
+              <span class="m-name" style="font-size: 15px;">{{ex.name}}</span>
+              <sc-if value="{{ex.fav}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--warning)" stroke="var(--warning)" stroke-width="1.5" stroke-linejoin="round" role="img" aria-label="Favorite"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg></sc-if>
+            </span>
+            <span class="m-sub">{{ex.meta}}</span>
+          </span>
+          <span class="radio" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+        </button>
+      </sc-for>
+    </div>
+  </main>
+
+  <div class="sheet">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <div style="min-width: 0;">
+        <p class="m-name">{{selName}}</p>
+        <p class="m-sub">{{selHint}}</p>
+      </div>
+      <div class="m-stp" style="width: 128px; flex-shrink: 0;" role="group" aria-label="Number of sets">
+        <button onClick="{{less}}" aria-label="One set less">−</button>
+        <b aria-live="polite">{{count}} sets</b>
+        <button onClick="{{more}}" aria-label="One set more">+</button>
+      </div>
+    </div>
+    <a href="workouts-session-planned.dc.html" class="m-cta" style="flex: none;">Add</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"duringSession":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { filter: 'all', q: '', picked: 'Hip thrust', count: 3 };
+}
+renderVals() {
+const RW = 'Reps and weight';
+const DD = 'Time and distance';
+// Favourites first, then by name; archived ones are not offered (cadrage §3.6)
+const all = [
+{ name: 'Back squat', cat: 'RESISTANCE', rec: RW, rest: 120, fav: true },
+{ name: 'Romanian deadlift', cat: 'RESISTANCE', rec: RW, rest: 90, fav: true },
+{ name: 'Calf raise', cat: 'RESISTANCE', rec: RW, rest: 90 },
+{ name: 'Cycling', cat: 'CARDIO', rec: DD, rest: 90 },
+{ name: 'Deadlift', cat: 'RESISTANCE', rec: RW, rest: 150 },
+{ name: 'Hip thrust', cat: 'RESISTANCE', rec: RW, rest: 90 },
+{ name: 'Incline hammer row', cat: 'RESISTANCE', rec: RW, rest: 90, personal: true },
+{ name: 'Leg curl', cat: 'RESISTANCE', rec: RW, rest: 60 },
+{ name: 'Leg extension', cat: 'RESISTANCE', rec: RW, rest: 60 },
+{ name: 'Leg press', cat: 'RESISTANCE', rec: RW, rest: 90 },
+{ name: 'Plank', cat: 'RESISTANCE', rec: DD, rest: 60 },
+{ name: 'Running', cat: 'CARDIO', rec: DD, rest: 90 }
+];
+const { filter, q, picked, count } = this.state;
+const keep = (e) => (filter === 'all' || (filter === 'personal' ? e.personal : e.cat === filter))
+&& e.name.toLowerCase().includes(q.toLowerCase());
+const filters = [['all', 'All'], ['RESISTANCE', 'Resistance'], ['CARDIO', 'Cardio'], ['personal', 'Mine']].map(([id, label]) => ({
+label,
+on: id === filter ? 'true' : 'false',
+cls: id === filter ? 'm-chip is-on' : 'm-chip',
+pick: () => this.setState({ filter: id })
+}));
+const items = all.filter(keep).slice(0, 9).map((e) => ({
+name: e.name,
+fav: !!e.fav,
+meta: (e.cat === 'CARDIO' ? 'Cardio' : 'Resistance') + (e.personal ? ' · Mine' : ''),
+on: e.name === picked ? 'true' : 'false',
+cls: e.name === picked ? 'pick is-on' : 'pick',
+pick: () => this.setState({ picked: e.name })
+}));
+const sel = all.find((e) => e.name === picked) || all[0];
+const during = this.props.duringSession ?? false;
+return {
+q,
+search: (e) => this.setState({ q: e.target.value }),
+filters,
+items,
+selName: sel.name,
+selHint: during ? 'No targets' : 'Rest ' + sel.rest + ' s',
+count,
+less: () => this.setState({ count: Math.max(1, count - 1) }),
+more: () => this.setState({ count: Math.min(20, count + 1) })
+};
+}
+}
+</script>
+</body>
+</html>

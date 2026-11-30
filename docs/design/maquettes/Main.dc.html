@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="shared/xt-tokens.css">
 <link rel="stylesheet" href="ds/xiaotrack/components/bundle.css">
+<link rel="stylesheet" href="shared/xt-modern.css">
 </head>
 <body>
 <x-dc>
@@ -15,109 +16,137 @@
 body{margin:0}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,p{margin:0}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;border-radius:9999px}
+.day.is-today{background:var(--ink)}
+.day .w{font-size:11px;font-weight:600;color:var(--ink-muted)}
+.day .d{font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.day.is-today .w{color:color-mix(in oklch, var(--surface) 65%, transparent)}
+.day.is-today .d{color:var(--surface)}
+.pip{width:6px;height:6px;border-radius:50%;box-sizing:border-box}
+.pip.is-done{background:var(--success)}
+.pip.is-live{background:var(--warning)}
+.pip.is-planned{border:1.5px solid var(--line-strong)}
+.day.is-today .pip.is-planned{border-color:var(--surface)}
+.pip.is-none{visibility:hidden}
+.date{width:40px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.date b{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.date small{font-size:11px;font-weight:600;color:var(--ink-muted)}
 </style>
 </helmet>
-<div class="xt-canvas" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-sans);">
+<div class="xt-canvas" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-sans);">
 
-  <header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--line);">
-    <div style="display: flex; align-items: center; gap: 8px;">
-      <button class="btn btn-ghost btn-icon" style="border-radius: 9999px;" aria-label="Menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-      </button>
-      <div>
-        <h1 style="font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ink);">Workouts</h1>
-        <p style="font-size: 12px; line-height: 1.35; color: var(--ink-muted);">Sunday 23 November</p>
-      </div>
+  <div class="m-top">
+    <button class="m-icon" aria-label="Menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
+    </button>
+    <span style="flex: 1;"></span>
+    <span style="width: 36px; height: 36px; margin-right: 6px; border-radius: 9999px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); font-size: 14px; font-weight: 600;">T</span>
+  </div>
+
+  <div class="m-head">
+    <h1 class="m-title">Workouts</h1>
+  </div>
+
+  <main class="m-main" style="gap: 20px;">
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;" role="list" aria-label="This week">
+      <sc-for list="{{week}}" as="w" hint-placeholder-count="7">
+        <div class="{{w.cls}}" role="listitem" aria-label="{{w.label}}">
+          <span class="w">{{w.dow}}</span>
+          <span class="d">{{w.d}}</span>
+          <span class="{{w.pip}}"></span>
+        </div>
+      </sc-for>
     </div>
-    <span style="width: 32px; height: 32px; border-radius: 9999px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); font-size: 13px; font-weight: 600;">T</span>
-  </header>
 
-  <main style="flex: 1; min-height: 0; overflow: hidden; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px;">
-
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-      <h2 style="font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink);">Sessions</h2>
-      <a href="workouts-session-new.dc.html" class="btn btn-primary">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-        New session
-      </a>
-    </div>
-
-    <a href="workouts-session-live.dc.html" class="card card-hover" style="padding: 16px; display: flex; flex-direction: column; gap: 12px; border-color: var(--warning); box-shadow: var(--shadow-card-hover);">
-      <div style="display: flex; align-items: center; justify-content: space-between;">
-        <span class="badge badge-warning badge-live">In progress</span>
-        <span class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">Started 18:42</span>
+    <a href="workouts-session-live.dc.html" class="m-card" style="padding: 18px; display: flex; align-items: center; gap: 16px;">
+      <div style="position: relative; width: 56px; height: 56px; flex-shrink: 0;">
+        <svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="6 of 13 sets done">
+          <circle cx="28" cy="28" r="24" fill="none" stroke="var(--line)" stroke-width="5"></circle>
+          <circle cx="28" cy="28" r="24" fill="none" stroke="var(--warning)" stroke-width="5" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="81" transform="rotate(-90 28 28)"></circle>
+        </svg>
+        <span class="num" style="position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums;">6/13</span>
       </div>
-      <div>
-        <h3 style="font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ink);">Today</h3>
-        <p style="font-size: 14px; line-height: 1.55; color: var(--ink-soft);">Bench press, Incline dumbbell press, Dips, Triceps pushdown</p>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+        <span class="badge badge-warning badge-live" style="align-self: flex-start;">Live · 58 min</span>
+        <span class="m-name" style="font-size: 18px;">Push day</span>
       </div>
-      <div style="display: flex; align-items: center; justify-content: space-between;">
-        <span class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">2 of 14 sets done</span>
-        <span class="btn btn-accent">Resume</span>
-      </div>
-      <div style="height: 6px; border-radius: 9999px; background: var(--line); overflow: hidden;"><div style="width: 14%; height: 100%; background: var(--data-1);"></div></div>
+      <span class="m-pill is-on">Resume</span>
     </a>
 
-    <section style="display: flex; flex-direction: column; gap: 8px;">
-      <h2 class="section-label">Upcoming</h2>
-      <a href="workouts-session-planned.dc.html" class="card card-hover" style="padding: 14px 16px; display: flex; align-items: center; gap: 12px;">
-        <div style="flex: 1; min-width: 0;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <h3 style="font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ink);">Tomorrow</h3>
-            <span class="badge badge-neutral">Planned</span>
-          </div>
-          <p style="font-size: 14px; line-height: 1.55; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Back squat, Romanian deadlift, Leg curl, Calf raise</p>
-          <p class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">Mon 24 Nov · 4 exercises · 14 sets</p>
-        </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink-muted)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-      </a>
-      <a href="workouts-session-planned.dc.html" class="card card-hover" style="padding: 14px 16px; display: flex; align-items: center; gap: 12px;">
-        <div style="flex: 1; min-width: 0;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <h3 style="font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ink);">No date</h3>
-            <span class="badge badge-neutral">Planned</span>
-          </div>
-          <p style="font-size: 14px; line-height: 1.55; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Running</p>
-          <p class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">1 exercise · 1 set</p>
-        </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink-muted)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-      </a>
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="m-lbl" style="padding: 0 8px;">Up next</h2>
+      <div class="m-card">
+        <a href="workouts-session-planned.dc.html" class="m-row">
+          <span class="date"><small>Mon</small><b>30</b></span>
+          <span class="m-name" style="flex: 1;">Leg day</span>
+          <span class="m-sub">4 ex.</span>
+        </a>
+        <a href="workouts-session-planned.dc.html" class="m-row">
+          <span class="date"><small>—</small><b style="color: var(--ink-muted);">·</b></span>
+          <span class="m-name" style="flex: 1;">Workout Nov 28</span>
+          <span class="m-sub">1 ex.</span>
+        </a>
+      </div>
     </section>
 
-    <section style="display: flex; flex-direction: column; gap: 8px;">
-      <h2 class="section-label">Done</h2>
-      <a href="workouts-session-done.dc.html" class="card card-hover" style="padding: 14px 16px; display: flex; align-items: center; gap: 12px;">
-        <div style="flex: 1; min-width: 0;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <h3 style="font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ink);">Sat 22 Nov</h3>
-            <span class="badge badge-success">Done</span>
-          </div>
-          <p style="font-size: 14px; line-height: 1.55; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Pull-up, Barbell row, Face pull, Biceps curl</p>
-          <p class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">1 h 04 · 15 sets · Feeling 8/10</p>
-        </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink-muted)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-      </a>
-      <a href="workouts-session-done.dc.html" class="card card-hover" style="padding: 14px 16px; display: flex; align-items: center; gap: 12px;">
-        <div style="flex: 1; min-width: 0;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <h3 style="font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ink);">Thu 20 Nov</h3>
-            <span class="badge badge-success">Done</span>
-          </div>
-          <p style="font-size: 14px; line-height: 1.55; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Rowing machine, Plank, Side plank</p>
-          <p class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">38 min · 7 sets · Feeling 6/10</p>
-        </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink-muted)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-      </a>
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="m-lbl" style="padding: 0 8px;">Done</h2>
+      <div class="m-card">
+        <a href="workouts-session-done.dc.html" class="m-row">
+          <span class="date"><small>Fri</small><b>27</b></span>
+          <span class="m-name" style="flex: 1;">Pull day</span>
+          <span class="m-sub">1 h 04</span>
+          <svg width="26" height="26" viewBox="0 0 28 28" role="img" aria-label="12 of 15 sets done">
+            <circle cx="14" cy="14" r="11" fill="none" stroke="var(--line)" stroke-width="4"></circle>
+            <circle cx="14" cy="14" r="11" fill="none" stroke="var(--success)" stroke-width="4" stroke-linecap="round" stroke-dasharray="69" stroke-dashoffset="14" transform="rotate(-90 14 14)"></circle>
+          </svg>
+        </a>
+        <a href="workouts-session-done.dc.html" class="m-row">
+          <span class="date"><small>Wed</small><b>25</b></span>
+          <span class="m-name" style="flex: 1;">Cardio and core</span>
+          <span class="m-sub">38 min</span>
+          <svg width="26" height="26" viewBox="0 0 28 28" role="img" aria-label="9 of 9 sets done">
+            <circle cx="14" cy="14" r="11" fill="none" stroke="var(--success)" stroke-width="4"></circle>
+          </svg>
+        </a>
+      </div>
     </section>
 
-    <a href="workouts-exercises.dc.html" class="btn btn-ghost" style="align-self: center;">Browse exercises</a>
+    <a href="workouts-exercises.dc.html" class="m-text" style="align-self: center;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+      Exercise catalog
+    </a>
   </main>
+
+  <div class="m-dock">
+    <a href="workouts-session-new.dc.html" class="m-cta">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      New session
+    </a>
+  </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
 renderVals() {
-return {};
+const days = [
+{ dow: 'W', d: 25, k: 'done', name: 'Wednesday 25, done' },
+{ dow: 'T', d: 26, k: 'none', name: 'Thursday 26, rest' },
+{ dow: 'F', d: 27, k: 'done', name: 'Friday 27, done' },
+{ dow: 'S', d: 28, k: 'none', name: 'Saturday 28, rest' },
+{ dow: 'S', d: 29, k: 'live', name: 'Today, in progress', today: true },
+{ dow: 'M', d: 30, k: 'planned', name: 'Monday 30, planned' },
+{ dow: 'T', d: 1, k: 'none', name: 'Tuesday 1, nothing planned' }
+];
+return {
+week: days.map((x) => ({
+dow: x.dow,
+d: x.d,
+label: x.name,
+cls: 'day' + (x.today ? ' is-today' : ''),
+pip: 'pip is-' + x.k
+}))
+};
 }
 }
 </script>

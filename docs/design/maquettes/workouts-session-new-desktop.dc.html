@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New session, desktop</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="shared/xt-tokens.css">
+<link rel="stylesheet" href="ds/xiaotrack/components/bundle.css">
+<link rel="stylesheet" href="shared/xt-modern.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-width:44px;height:28px;padding:0 10px;box-sizing:border-box;border-radius:9999px;display:inline-grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;border:1.5px dashed var(--line-strong);color:var(--ink-muted)}
+.pill.is-ok{border:0;background:var(--success-soft);color:var(--success-strong)}
+.pill.is-under{border:0;background:var(--warning-soft);color:var(--warning-strong)}
+.pick-card{display:flex;align-items:stretch;width:100%;border:0;border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-card);font:inherit;text-align:left;color:inherit;cursor:pointer;transition:box-shadow 150ms}
+.pick-card.is-on{box-shadow:0 0 0 2px var(--accent),var(--shadow-card-hover)}
+</style>
+</helmet>
+<div class="xt-canvas" style="position: relative;">
+<div class="d-page">
+  <aside class="d-side">
+    <div class="d-brand"><span class="d-brand-mark">X</span><span class="text-brand" style="font-size: 17px; font-weight: 700;">XiaoTrack</span></div>
+    <nav class="d-nav" aria-label="Main">
+      <a href="#"><span class="tone-tile">D</span>Dashboard</a>
+      <a href="workouts-sessions-desktop.dc.html" class="is-active" style="--tone: var(--domain-workouts);" aria-current="page"><span class="tone-tile is-active">W</span>Workouts</a>
+      <a href="#" style="--tone: var(--domain-nutrition);"><span class="tone-tile">N</span>Nutrition</a>
+      <a href="#" style="--tone: var(--domain-planning);"><span class="tone-tile">P</span>Planning</a>
+      <a href="#" style="--tone: var(--domain-habits);"><span class="tone-tile">H</span>Habits</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 0 8px;">
+      <span style="width: 34px; height: 34px; border-radius: 9999px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); font-size: 14px; font-weight: 600;">T</span>
+      <span style="font-size: 14px; font-weight: 600; color: var(--ink-soft);">Thomas</span>
+    </div>
+  </aside>
+  <main class="d-main">
+    <div class="d-wrap">
+      <div inert aria-hidden="true" style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="d-titlebar"><div style="flex: 1;"><p class="m-sub">Sunday 29 November</p><h1 class="m-title">Workouts</h1></div><span class="d-cta">&nbsp;</span></div>
+        <div class="d-cols"><div class="d-col-side"><div class="d-ghost-block" style="height: 88px;"></div><div class="d-ghost-block" style="height: 88px;"></div><div class="d-ghost-block" style="height: 88px;"></div></div><div class="d-col-main"><div class="d-ghost-block" style="height: 420px;"></div></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+  <div class="d-scrim">
+    <section class="d-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" style="max-width: 480px;">
+      <div style="display: flex; align-items: flex-start; gap: 12px;">
+        <div style="flex: 1;"><h2 id="dlg-title" class="m-title" style="font-size: 26px;">New session</h2></div>
+        <a href="workouts-sessions-desktop.dc.html" class="m-icon" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+      </div>
+      <label class="m-label"><span class="m-lbl" style="padding-left: 18px;">Title</span><input class="m-field" placeholder="{{titlePlaceholder}}"></label>
+      <div class="m-label">
+        <span class="m-lbl" style="padding-left: 18px;">Date</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;" role="group" aria-label="Quick dates">
+          <sc-for list="{{quick}}" as="q" hint-placeholder-count="3"><button class="{{q.cls}}" onClick="{{q.pick}}" aria-pressed="{{q.on}}">{{q.label}}</button></sc-for>
+        </div>
+        <input class="m-field" type="date" value="{{dateValue}}" onChange="{{pickDate}}" aria-label="Date">
+      </div>
+      <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
+        <a href="workouts-sessions-desktop.dc.html" class="m-text">Cancel</a>
+        <a href="workouts-session-planned-desktop.dc.html" class="d-cta">Create session</a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { date: '2026-11-30' };
+}
+renderVals() {
+const date = this.state.date;
+// Same rule as the server: "Workout" + the planned day, else the creation day (today)
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = date ? months[Number(date.slice(5, 7)) - 1] + ' ' + Number(date.slice(8, 10)) : 'Nov 29';
+const quick = [['2026-11-29', 'Today'], ['2026-11-30', 'Tomorrow'], ['', 'No date']].map(([v, label]) => ({
+label, on: v === date ? 'true' : 'false', cls: v === date ? 'm-pill is-on' : 'm-pill', pick: () => this.setState({ date: v })
+}));
+return { dateValue: date, titlePlaceholder: 'Workout ' + day, quick, pickDate: (e) => this.setState({ date: e.target.value }) };
+}
+}
+</script>
+</body>
+</html>

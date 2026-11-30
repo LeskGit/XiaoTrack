@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session done, desktop</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="shared/xt-tokens.css">
+<link rel="stylesheet" href="ds/xiaotrack/components/bundle.css">
+<link rel="stylesheet" href="shared/xt-modern.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-width:44px;height:28px;padding:0 10px;box-sizing:border-box;border-radius:9999px;display:inline-grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;border:1.5px dashed var(--line-strong);color:var(--ink-muted)}
+.pill.is-ok{border:0;background:var(--success-soft);color:var(--success-strong)}
+.pill.is-under{border:0;background:var(--warning-soft);color:var(--warning-strong)}
+.pick-card{display:flex;align-items:stretch;width:100%;border:0;border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-card);font:inherit;text-align:left;color:inherit;cursor:pointer;transition:box-shadow 150ms}
+.pick-card.is-on{box-shadow:0 0 0 2px var(--accent),var(--shadow-card-hover)}
+.stat-v{font-size:26px;font-weight:700;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.seg{height:8px;flex:1;border-radius:9999px;background:var(--line)}
+.seg.is-on{background:var(--accent)}
+.ex{padding:18px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:end}
+.ex + .ex{border-top:1px solid var(--line)}
+.bars{position:relative;height:56px;display:flex;align-items:flex-end;gap:6px}
+.band{position:absolute;left:-5px;right:-5px;border-radius:4px;background:var(--success-soft)}
+.bar{position:relative;width:16px;border-radius:9999px;background:var(--success)}
+.bar.is-under{background:var(--warning)}
+.bar.is-missed{height:6px;background:var(--line-strong)}
+</style>
+</helmet>
+<div class="xt-canvas" style="position: relative;">
+<div class="d-page">
+  <aside class="d-side">
+    <div class="d-brand"><span class="d-brand-mark">X</span><span class="text-brand" style="font-size: 17px; font-weight: 700;">XiaoTrack</span></div>
+    <nav class="d-nav" aria-label="Main">
+      <a href="#"><span class="tone-tile">D</span>Dashboard</a>
+      <a href="workouts-sessions-desktop.dc.html" class="is-active" style="--tone: var(--domain-workouts);" aria-current="page"><span class="tone-tile is-active">W</span>Workouts</a>
+      <a href="#" style="--tone: var(--domain-nutrition);"><span class="tone-tile">N</span>Nutrition</a>
+      <a href="#" style="--tone: var(--domain-planning);"><span class="tone-tile">P</span>Planning</a>
+      <a href="#" style="--tone: var(--domain-habits);"><span class="tone-tile">H</span>Habits</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 0 8px;">
+      <span style="width: 34px; height: 34px; border-radius: 9999px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); font-size: 14px; font-weight: 600;">T</span>
+      <span style="font-size: 14px; font-weight: 600; color: var(--ink-soft);">Thomas</span>
+    </div>
+  </aside>
+  <main class="d-main">
+    <div class="d-wrap">
+        <div class="d-titlebar">
+          <a href="workouts-sessions-desktop.dc.html" class="m-icon" aria-label="Back to sessions"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+          <div style="flex: 1; min-width: 0;"><p class="m-sub">Fri 27 Nov · 17:05 – 18:09</p><h1 class="m-title">Pull day</h1></div>
+          <a href="workouts-session-live-desktop.dc.html" class="m-pill"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg> Correct</a>
+        </div>
+        <div class="d-cols">
+          <div class="d-col-side">
+            <div class="m-card" style="padding: 22px; display: flex; flex-direction: column; gap: 20px;">
+              <div style="display: flex; align-items: center; gap: 20px;">
+                <div style="position: relative; width: 96px; height: 96px; flex-shrink: 0;">
+                  <svg width="96" height="96" viewBox="0 0 84 84" role="img" aria-label="12 of 15 sets done"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"></circle><circle cx="42" cy="42" r="36" fill="none" stroke="var(--success)" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="45" transform="rotate(-90 42 42)"></circle></svg>
+                  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;"><span class="stat-v" style="font-size: 20px;">12/15</span><span class="m-sub" style="font-size: 11px;">sets</span></div>
+                </div>
+                <div><p class="stat-v">1 h 04</p><p class="m-sub">duration</p></div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; gap: 3px;" role="img" aria-label="Feeling 8 out of 10"><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg"></span><span class="seg"></span></div>
+                <p class="m-sub">feeling 8</p>
+              </div>
+            </div>
+            <p style="padding: 4px 8px; font-size: 15px; line-height: 1.5; color: var(--ink-soft);">“Grip gave up on the last curls, skipped them.”</p>
+          </div>
+          <div class="d-col-main" style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="m-card">
+              <sc-for list="{{results}}" as="r" hint-placeholder-count="4">
+                <div class="ex">
+                  <div style="min-width: 0;">
+                    <h3 class="{{r.nameCls}}">{{r.name}}</h3>
+                    <p class="m-sub">{{r.sub}}</p>
+                    <sc-if value="{{r.hasNote}}" hint-placeholder-val="{{false}}"><p style="margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--ink-soft);">{{r.note}}</p></sc-if>
+                  </div>
+                  <div class="bars" role="img" aria-label="{{r.label}}">
+                    <span class="band" style="{{r.bandStyle}}"></span>
+                    <sc-for list="{{r.sets}}" as="v" hint-placeholder-count="4"><span class="{{v.cls}}" style="{{v.style}}"></span></sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div class="m-sub" style="display: flex; gap: 16px; justify-content: flex-end; padding-right: 8px;">
+              <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 8px; border-radius: 3px; background: var(--success-soft);"></span>target</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 8px; height: 8px; border-radius: 9999px; background: var(--warning);"></span>below</span>
+            </div>
+          </div>
+        </div>
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+// done: reps per set; null = set never ticked
+const data = [
+{ name: 'Pull-up', lo: 6, hi: 10, kg: 'BW', done: [10, 9, 7, 6], note: 'Add 5 kg next time.' },
+{ name: 'Barbell row', lo: 8, hi: 10, kg: '60 kg', done: [10, 10, 9, 8], note: '' },
+{ name: 'Face pull', lo: 12, hi: 15, kg: '20 kg', done: [15, 14, 11], note: '' },
+{ name: 'Biceps curl', lo: 10, hi: 12, kg: '12.5 kg', done: [12, null, null, null], note: '', skipped: true }
+];
+const H = 56;
+const results = data.map((e) => {
+const scale = (v) => Math.round((Math.min(v, e.hi * 1.25) / (e.hi * 1.25)) * H);
+const bottom = scale(e.lo);
+const top = scale(e.hi);
+return {
+name: e.name,
+nameCls: 'm-name',
+sub: (e.skipped ? 'Skipped · ' : '') + e.lo + '–' + e.hi + ' reps · ' + e.kg,
+note: e.note, hasNote: e.note !== '',
+label: e.name + ': ' + e.done.map((r) => (r === null ? 'not done' : r)).join(', ') + ' reps, target ' + e.lo + ' to ' + e.hi,
+bandStyle: 'bottom: ' + bottom + 'px; height: ' + (top - bottom) + 'px;',
+sets: e.done.map((r) => ({ cls: r === null ? 'bar is-missed' : r < e.lo ? 'bar is-under' : 'bar', style: r === null ? '' : 'height: ' + scale(r) + 'px;' }))
+};
+});
+return { results };
+}
+}
+</script>
+</body>
+</html>

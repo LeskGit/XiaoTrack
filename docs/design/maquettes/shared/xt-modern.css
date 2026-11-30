@@ -1,0 +1,91 @@
+/*
+ * XiaoTrack phone look, 2026-11-30 ("épuré, moderne").
+ * No header bar, big titles, borderless cards on the canvas, pill controls, one floating gradient CTA.
+ * Tokens only (shared/xt-tokens.css). Loaded after ds/xiaotrack/components/bundle.css.
+ */
+.m-top { flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 8px 8px 0; }
+.m-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 9999px; border: 0; background: none; display: grid; place-items: center; color: var(--ink-soft); cursor: pointer; font: inherit; }
+.m-icon:hover { background: var(--accent-soft); }
+.m-icon:disabled { color: var(--line-strong); background: none; cursor: default; }
+.m-link { height: 44px; padding: 0 12px; display: inline-grid; place-items: center; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--accent-strong); cursor: pointer; text-decoration: none; }
+
+.m-head { flex-shrink: 0; padding: 0 24px 18px; display: flex; flex-direction: column; gap: 6px; }
+.m-title { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; color: var(--ink); }
+.m-h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.m-sub { margin: 0; font-size: 13px; font-weight: 500; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.m-lbl { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-muted); }
+
+.m-main { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 16px 110px; display: flex; flex-direction: column; gap: 12px; }
+.m-card { border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-card); }
+.m-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; color: inherit; text-decoration: none; }
+.m-row + .m-row { border-top: 1px solid var(--line); }
+.m-name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+
+/* Fields: white pill on the canvas, soft pill inside a card */
+.m-field { height: 48px; width: 100%; box-sizing: border-box; padding: 0 18px; border: 0; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-card); color: var(--ink); font: inherit; font-size: 15px; }
+.m-field-soft { height: 44px; width: 100%; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 9999px; background: var(--canvas); color: var(--ink); font: inherit; font-size: 14px; }
+textarea.m-field, textarea.m-field-soft { height: auto; min-height: 96px; padding: 14px 18px; border-radius: var(--radius-lg); resize: none; line-height: 1.45; }
+.m-field::placeholder, .m-field-soft::placeholder { color: var(--ink-muted); }
+.m-field:focus-visible, .m-field-soft:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 0; }
+.m-label { display: flex; flex-direction: column; gap: 8px; }
+
+/* Segmented control: soft track, the picked option lifts */
+.m-seg { display: flex; padding: 4px; border-radius: 9999px; background: var(--line); gap: 2px; }
+.m-seg button { flex: 1; height: 40px; border: 0; border-radius: 9999px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-soft); cursor: pointer; }
+.m-seg button.is-on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); }
+
+/* Filter chips: the picked one turns ink */
+.m-chips { display: flex; gap: 6px; overflow-x: auto; }
+.m-chip { height: 36px; padding: 0 14px; flex-shrink: 0; border: 0; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-card); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-soft); cursor: pointer; white-space: nowrap; }
+.m-chip.is-on { background: var(--ink); color: var(--surface); box-shadow: none; }
+
+/* Buttons */
+.m-dock { position: absolute; left: 16px; right: 16px; bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.m-cta { flex: 1; height: 54px; border: 0; border-radius: 9999px; display: flex; align-items: center; justify-content: center; gap: 8px; background-image: var(--brand-gradient); box-shadow: var(--shadow-brand); color: white; font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.m-ghost { height: 54px; padding: 0 20px; border: 0; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-float); display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink-soft); text-decoration: none; cursor: pointer; }
+.m-pill { height: 40px; padding: 0 16px; border: 0; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-card); display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-soft); text-decoration: none; cursor: pointer; }
+.m-pill.is-on { background: var(--ink); color: var(--surface); box-shadow: none; }
+.m-text { height: 40px; padding: 0 4px; border: 0; background: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-soft); text-decoration: none; cursor: pointer; }
+
+/* Stepper and tick */
+.m-stp { display: flex; align-items: center; justify-content: space-between; height: 44px; border-radius: 9999px; background: var(--canvas); padding: 0 4px; }
+.m-stp button { width: 34px; height: 34px; border: 0; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-card); font: inherit; font-size: 17px; color: var(--ink-soft); cursor: pointer; }
+.m-stp b { font-size: 16px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.m-grip { width: 32px; align-self: stretch; flex-shrink: 0; display: grid; place-items: center; border: 0; background: none; color: var(--line-strong); cursor: grab; touch-action: none; }
+.m-star { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: 9999px; background: none; color: var(--line-strong); cursor: pointer; }
+.m-star.is-on { color: var(--warning); }
+
+/* Inline status line (warning, lock...) */
+.m-note { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 500; color: var(--ink-muted); }
+.m-note.is-warning { padding: 12px 16px; border-radius: var(--radius-lg); background: var(--warning-soft); color: var(--warning-strong); }
+
+/* ── Desktop shell (fluid page: stacks under ~800px) ── */
+.d-page { min-height: 900px; display: flex; flex-wrap: wrap; align-items: stretch; font-family: var(--font-sans); }
+.d-side { flex: 1 1 220px; max-width: 100%; box-sizing: border-box; padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; }
+.d-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.d-brand-mark { width: 34px; height: 34px; border-radius: var(--radius-md); display: grid; place-items: center; background-image: var(--brand-gradient); box-shadow: var(--shadow-brand); color: white; font-weight: 700; }
+.d-nav { display: flex; flex-direction: column; gap: 4px; }
+.d-nav a { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 8px; border-radius: 9999px; font-size: 14px; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
+.d-nav a:hover { background: var(--surface); }
+.d-nav a.is-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); }
+.d-nav .tone-tile { width: 30px; height: 30px; border-radius: 9999px; font-size: 12px; }
+.d-main { flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px max(16px, 3vw) 48px; }
+.d-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.d-titlebar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.d-titlebar .m-title { font-size: 34px; }
+.d-cols { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.d-col-side { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.d-col-main { flex: 999 1 460px; min-width: 0; }
+.d-cta { height: 48px; padding: 0 24px; border: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background-image: var(--brand-gradient); box-shadow: var(--shadow-brand); color: white; font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+
+/* Dialog over a dimmed screen */
+.d-scrim { position: absolute; inset: 0; z-index: 5; display: flex; justify-content: center; align-items: flex-start; padding: 96px 16px 32px; background: color-mix(in oklch, var(--ink) 40%, transparent); }
+.d-dialog { width: 100%; box-sizing: border-box; padding: 28px; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow-float); display: flex; flex-direction: column; gap: 20px; }
+.d-dialog .m-field { background: var(--canvas); box-shadow: none; }
+.d-ghost-block { border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-card); }
+
+/* Desktop picks in accent, not ink (2026-11-30): chips, pills and segmented options inside the desktop shell and its dialogs */
+.m-pill.is-accent { background: var(--accent); color: white; box-shadow: none; }
+.d-page .m-chip.is-on, .d-dialog .m-chip.is-on,
+.d-page .m-pill.is-on, .d-dialog .m-pill.is-on { background: var(--accent-soft); color: var(--accent-strong); box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+.d-page .m-seg button.is-on, .d-dialog .m-seg button.is-on { color: var(--accent-strong); }

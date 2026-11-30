@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="shared/xt-tokens.css">
 <link rel="stylesheet" href="ds/xiaotrack/components/bundle.css">
+<link rel="stylesheet" href="shared/xt-modern.css">
 </head>
 <body>
 <x-dc>
@@ -15,134 +16,141 @@
 body{margin:0}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,p{margin:0}
-.nav-item{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:var(--radius-md);font-size:14px;font-weight:500;color:var(--ink-soft)}
-.nav-item:hover{background:var(--accent-soft);color:var(--ink)}
-.nav-item.is-active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-card-hover)}
-.nav-item .tone-tile{width:32px;height:32px}
-.chip{height:32px;padding:0 12px;border-radius:9999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
-.chip.is-on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-strong)}
-.ex{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer}
-.ex:hover{background:var(--canvas)}
-.ex.is-on{background:var(--accent-soft)}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px}
-dt{font-size:12px;font-weight:500;color:var(--ink-muted)}
-dd{margin:0;font-size:14px;color:var(--ink)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-width:44px;height:28px;padding:0 10px;box-sizing:border-box;border-radius:9999px;display:inline-grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;border:1.5px dashed var(--line-strong);color:var(--ink-muted)}
+.pill.is-ok{border:0;background:var(--success-soft);color:var(--success-strong)}
+.pill.is-under{border:0;background:var(--warning-soft);color:var(--warning-strong)}
+.pick-card{display:flex;align-items:stretch;width:100%;border:0;border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-card);font:inherit;text-align:left;color:inherit;cursor:pointer;transition:box-shadow 150ms}
+.pick-card.is-on{box-shadow:0 0 0 2px var(--accent),var(--shadow-card-hover)}
+.ex-row{display:flex;align-items:center;gap:2px;padding:0 12px 0 6px}
+.ex-row + .ex-row{border-top:1px solid var(--line)}
+.ex-row.is-on{background:var(--accent-soft)}
+.ex-btn{flex:1;min-width:0;min-height:60px;padding:0;border:0;background:none;display:flex;align-items:center;gap:8px;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.locked{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 16px;border-radius:9999px;background:var(--canvas);font-size:14px;font-weight:500;color:var(--ink-soft)}
 </style>
 </helmet>
-<div class="xt-canvas" style="min-height: 900px; display: flex; flex-direction: column; font-family: var(--font-sans);">
-
-  <div style="display: flex; flex-wrap: wrap; background: var(--surface); border-bottom: 1px solid var(--line);">
-    <div style="flex: 1 1 256px; max-width: 256px; height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 20px; border-right: 1px solid var(--line);">
-      <span class="bg-brand" style="width: 32px; height: 32px; border-radius: var(--radius-md); display: grid; place-items: center; color: white; font-weight: 700; box-shadow: var(--shadow-brand);">X</span>
-      <span class="text-brand" style="font-size: 16px; font-weight: 700;">XiaoTrack</span>
+<div class="xt-canvas" style="position: relative;">
+<div class="d-page">
+  <aside class="d-side">
+    <div class="d-brand"><span class="d-brand-mark">X</span><span class="text-brand" style="font-size: 17px; font-weight: 700;">XiaoTrack</span></div>
+    <nav class="d-nav" aria-label="Main">
+      <a href="#"><span class="tone-tile">D</span>Dashboard</a>
+      <a href="workouts-sessions-desktop.dc.html" class="is-active" style="--tone: var(--domain-workouts);" aria-current="page"><span class="tone-tile is-active">W</span>Workouts</a>
+      <a href="#" style="--tone: var(--domain-nutrition);"><span class="tone-tile">N</span>Nutrition</a>
+      <a href="#" style="--tone: var(--domain-planning);"><span class="tone-tile">P</span>Planning</a>
+      <a href="#" style="--tone: var(--domain-habits);"><span class="tone-tile">H</span>Habits</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 0 8px;">
+      <span style="width: 34px; height: 34px; border-radius: 9999px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); font-size: 14px; font-weight: 600;">T</span>
+      <span style="font-size: 14px; font-weight: 600; color: var(--ink-soft);">Thomas</span>
     </div>
-    <header style="flex: 999 1 480px; min-width: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px;">
-      <div>
-        <h1 style="font-size: 16px; font-weight: 600; color: var(--ink);">Workouts</h1>
-        <p style="font-size: 12px; color: var(--ink-muted);">Sunday 23 November</p>
-      </div>
-      <span style="width: 32px; height: 32px; border-radius: 9999px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); font-size: 13px; font-weight: 600;">T</span>
-    </header>
-  </div>
-
-  <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch;">
-    <aside style="flex: 1 1 256px; max-width: 100%; box-sizing: border-box; padding: 20px 12px 12px; background: var(--surface); border-right: 1px solid var(--line);">
-      <p class="section-label" style="padding: 0 8px 8px;">Menu</p>
-      <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px;">
-        <a href="#" class="nav-item"><span class="tone-tile">D</span>Dashboard</a>
-        <a href="workouts-sessions-desktop.dc.html" class="nav-item is-active" style="--tone: var(--domain-workouts);"><span class="tone-tile is-active">W</span>Workouts</a>
-        <a href="#" class="nav-item" style="--tone: var(--domain-nutrition);"><span class="tone-tile">N</span>Nutrition</a>
-        <a href="#" class="nav-item" style="--tone: var(--domain-planning);"><span class="tone-tile">P</span>Planning</a>
-        <a href="#" class="nav-item" style="--tone: var(--domain-habits);"><span class="tone-tile">H</span>Habits</a>
-      </nav>
-    </aside>
-
-    <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px max(16px, 3vw);">
-      <div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
-          <div>
-            <h2 style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink);">Exercises</h2>
-            <p style="font-size: 14px; color: var(--ink-soft);">33 provided, 1 of your own.</p>
+  </aside>
+  <main class="d-main">
+    <div class="d-wrap">
+        <div class="d-titlebar">
+          <a href="workouts-sessions-desktop.dc.html" class="m-icon" aria-label="Back to sessions"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+          <h1 class="m-title" style="flex: 1;">Exercises</h1>
+          <a href="workouts-exercise-new-desktop.dc.html" class="d-cta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> New exercise</a>
+        </div>
+        <div class="d-cols">
+          <div class="d-col-main" style="display: flex; flex-direction: column; gap: 12px;">
+            <label style="position: relative; display: block;">
+              <span style="position: absolute; left: 18px; top: 15px; color: var(--ink-muted);" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg></span>
+              <input class="m-field" style="padding-left: 46px;" placeholder="Search" aria-label="Search exercises">
+            </label>
+            <div class="m-chips" role="group" aria-label="Filter">
+              <sc-for list="{{filters}}" as="f" hint-placeholder-count="6"><button class="{{f.cls}}" onClick="{{f.pick}}" aria-pressed="{{f.on}}">{{f.label}}</button></sc-for>
+            </div>
+            <div class="m-card" style="overflow: hidden;">
+              <sc-for list="{{items}}" as="ex" hint-placeholder-count="9">
+                <div class="{{ex.rowCls}}">
+                  <button class="{{ex.starCls}}" onClick="{{ex.toggleFav}}" aria-pressed="{{ex.favOn}}" aria-label="{{ex.starLabel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{ex.starFill}}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg></button>
+                  <button class="ex-btn" onClick="{{ex.pick}}" aria-pressed="{{ex.on}}">
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span class="m-name" style="font-size: 15px;">{{ex.name}}</span><span class="m-sub">{{ex.meta}}</span></span>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
           </div>
-          <a href="workouts-exercise-new.dc.html" class="btn btn-primary">+ New exercise</a>
-        </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;">
-          <section class="card" style="flex: 1 1 320px; min-width: 0; overflow: hidden;">
-            <div style="padding: 14px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line);">
-              <input class="field" style="width: 100%; box-sizing: border-box;" placeholder="Search exercises" aria-label="Search exercises">
-              <div style="display: flex; flex-wrap: wrap; gap: 6px;" role="group" aria-label="Filter">
-                <button class="chip is-on" aria-pressed="true">All</button>
-                <button class="chip" aria-pressed="false">Resistance</button>
-                <button class="chip" aria-pressed="false">Cardio</button>
-                <button class="chip" aria-pressed="false">Personal</button>
+          <section class="d-col-side m-card" style="padding: 24px; gap: 18px;" aria-label="{{d.name}}">
+            <div><p class="m-sub">{{d.kind}}</p><h2 class="m-h2">{{d.name}}</h2></div>
+            <div class="m-seg" role="group" aria-label="In my catalog">
+              <sc-for list="{{states}}" as="s" hint-placeholder-count="3"><button class="{{s.cls}}" onClick="{{s.pick}}" aria-pressed="{{s.on}}">{{s.label}}</button></sc-for>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span class="m-lbl" style="flex: 1;">Default rest</span>
+              <div class="m-stp" style="width: 150px;" role="group" aria-label="Default rest, in seconds"><button onClick="{{restDown}}" aria-label="15 seconds less">−</button><b>{{rest}}</b><button onClick="{{restUp}}" aria-label="15 seconds more">+</button></div>
+            </div>
+            <sc-if value="{{d.personal}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 6px; border-top: 1px solid var(--line);">
+                <input class="m-field-soft" style="margin-top: 12px;" value="{{d.name}}" aria-label="Name">
+                <textarea class="m-field-soft" style="min-height: 72px;" aria-label="Description">Chest-supported row on the incline bench, neutral grip.</textarea>
+                <div class="m-seg" role="group" aria-label="Category"><button class="is-on" aria-pressed="true">Resistance</button><button aria-pressed="false">Cardio</button></div>
+                <div class="locked"><span>Reps and weight</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" role="img" aria-label="Locked: already used in a session"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></div>
               </div>
-            </div>
-            <sc-for list="{{items}}" as="ex" hint-placeholder-count="9">
-              <button class="{{ex.cls}}" onClick="{{ex.pick}}">
-                <span style="flex: 1; min-width: 0;">
-                  <span style="display: block; font-size: 14px; font-weight: 600; color: var(--ink);">{{ex.name}}</span>
-                  <span style="display: block; font-size: 12px; font-weight: 500; color: var(--ink-muted);">{{ex.meta}}</span>
-                </span>
-                <sc-if value="{{ex.personal}}" hint-placeholder-val="{{false}}"><span class="badge badge-info">Personal</span></sc-if>
-              </button>
-            </sc-for>
-          </section>
-
-          <section class="card" style="flex: 999 1 380px; min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
-            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
-              <h3 style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink);">{{sel.name}}</h3>
-              <sc-if value="{{sel.personal}}" hint-placeholder-val="{{false}}"><button class="btn btn-secondary">Edit</button></sc-if>
-            </div>
-            <dl>
-              <dt>Category</dt><dd>{{sel.cat}}</dd>
-              <dt>Records</dt><dd>{{sel.records}}</dd>
-              <dt>Source</dt><dd>{{sel.source}}</dd>
-            </dl>
-            <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line);">
-              <h4 style="margin: 0; font-size: 16px; font-weight: 600; color: var(--ink);">My note</h4>
-              <p style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">Shown every time this exercise is in a session.</p>
-              <textarea class="field" aria-label="My note" style="min-height: 110px;" placeholder="Cue, machine setting, seat height…">{{sel.note}}</textarea>
-              <button class="btn btn-accent" style="align-self: flex-end;">Save note</button>
-            </div>
+            </sc-if>
+            <button class="m-pill is-accent" style="align-self: flex-end; height: 44px; padding: 0 22px;">Save</button>
           </section>
         </div>
-      </div>
-    </main>
-  </div>
+    </div>
+  </main>
+</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { picked: 'Bench press' };
+this.state = { filter: 'all', favs: ['Back squat', 'Bench press', 'Romanian deadlift'], picked: 'Bench press', state: 'FAVORITE', rest: 75 };
 }
 renderVals() {
-const RW = 'Reps and weight';
-const DD = 'Time and distance';
+// GET /exercises returns everything, archived included; the front filters and sorts (cadrage §7.3)
 const all = [
-{ name: 'Incline hammer row', cat: 'Resistance', records: RW, personal: true, note: 'Bench at 30°, chest stays on the pad.' },
-{ name: 'Back squat', cat: 'Resistance', records: RW, personal: false, note: 'Knees out, brace before every descent.' },
-{ name: 'Barbell row', cat: 'Resistance', records: RW, personal: false, note: '' },
-{ name: 'Bench press', cat: 'Resistance', records: RW, personal: false, note: 'Focus on the descent, two seconds down.' },
-{ name: 'Biceps curl', cat: 'Resistance', records: RW, personal: false, note: '' },
-{ name: 'Calf raise', cat: 'Resistance', records: RW, personal: false, note: '' },
-{ name: 'Cycling', cat: 'Cardio', records: DD, personal: false, note: '' },
-{ name: 'Deadlift', cat: 'Resistance', records: RW, personal: false, note: '' },
-{ name: 'Running', cat: 'Cardio', records: DD, personal: false, note: 'Easy pace, nose breathing.' }
+{ name: 'Back squat', cat: 'RESISTANCE' }, { name: 'Bench press', cat: 'RESISTANCE' }, { name: 'Romanian deadlift', cat: 'RESISTANCE' },
+{ name: 'Barbell row', cat: 'RESISTANCE' }, { name: 'Biceps curl', cat: 'RESISTANCE' }, { name: 'Cycling', cat: 'CARDIO' },
+{ name: 'Deadlift', cat: 'RESISTANCE' }, { name: 'Elliptical', cat: 'CARDIO', archived: true },
+{ name: 'Incline hammer row', cat: 'RESISTANCE', personal: true }, { name: 'Jump rope', cat: 'CARDIO', archived: true },
+{ name: 'Plank', cat: 'RESISTANCE' }, { name: 'Running', cat: 'CARDIO' }
 ];
-const p = this.state.picked;
-const items = all.map((e) => ({
-name: e.name,
-personal: e.personal,
-meta: e.cat + ' · ' + e.records,
-cls: e.name === p ? 'ex is-on' : 'ex',
-pick: () => this.setState({ picked: e.name })
+const { filter, favs, picked, rest } = this.state;
+const isFav = (e) => favs.includes(e.name);
+const keep = (e) => {
+if (filter === 'archived') return !!e.archived;
+if (e.archived) return false;
+if (filter === 'fav') return isFav(e);
+if (filter === 'personal') return !!e.personal;
+return filter === 'all' || e.cat === filter;
+};
+const filters = [['all', 'All'], ['fav', 'Favorites'], ['RESISTANCE', 'Resistance'], ['CARDIO', 'Cardio'], ['personal', 'Mine'], ['archived', 'Archived']].map(([id, label]) => ({
+label, on: id === filter ? 'true' : 'false', cls: id === filter ? 'm-chip is-on' : 'm-chip', pick: () => this.setState({ filter: id })
 }));
-const s = all.find((e) => e.name === p) || all[0];
-const sel = { name: s.name, cat: s.cat, records: s.records, personal: s.personal, note: s.note, source: s.personal ? 'Your exercise' : 'Provided by XiaoTrack' };
-return { items, sel };
+const items = all.filter(keep).sort((a, b) => (isFav(b) - isFav(a)) || a.name.localeCompare(b.name)).slice(0, 9).map((e) => {
+const fav = isFav(e);
+return {
+name: e.name,
+meta: (e.cat === 'CARDIO' ? 'Cardio' : 'Resistance') + (e.personal ? ' · Mine' : ''),
+rowCls: e.name === picked ? 'ex-row is-on' : 'ex-row',
+on: e.name === picked ? 'true' : 'false',
+pick: () => this.setState({ picked: e.name }),
+favOn: fav ? 'true' : 'false', starCls: fav ? 'm-star is-on' : 'm-star', starFill: fav ? 'currentColor' : 'none',
+starLabel: fav ? 'Remove ' + e.name + ' from favorites' : 'Add ' + e.name + ' to favorites',
+toggleFav: () => this.setState({ favs: fav ? favs.filter((n) => n !== e.name) : [...favs, e.name] })
+};
+});
+const cur = all.find((e) => e.name === picked) || all[0];
+// One enum, three choices: an exercise cannot be favorite and archived at once (cadrage §3.6)
+const states = [['NONE', 'Normal'], ['FAVORITE', 'Favorite'], ['ARCHIVED', 'Archived']].map(([id, label]) => ({
+label, on: id === this.state.state ? 'true' : 'false', cls: id === this.state.state ? 'is-on' : '', pick: () => this.setState({ state: id })
+}));
+return {
+filters, items, states,
+d: { name: cur.name, personal: !!cur.personal, kind: (cur.personal ? 'Mine · ' : '') + (cur.cat === 'CARDIO' ? 'Cardio · Time and distance' : 'Resistance · Reps and weight') },
+// null in the API = the app default (90 s)
+rest: rest + ' s',
+restDown: () => this.setState({ rest: Math.max(15, rest - 15) }),
+restUp: () => this.setState({ rest: Math.min(600, rest + 15) })
+};
 }
 }
 </script>

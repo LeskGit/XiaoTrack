@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session in progress, focus mode</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="shared/xt-tokens.css">
+<link rel="stylesheet" href="ds/xiaotrack/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+button{font:inherit}
+.num{font-variant-numeric:tabular-nums}
+.icon-btn{width:44px;height:44px;border-radius:9999px;border:0;background:none;display:grid;place-items:center;color:var(--ink-soft);cursor:pointer}
+.icon-btn:hover{background:var(--accent-soft)}
+.seg{flex:1;height:28px;padding:0;border:0;background:none;display:flex;align-items:center;cursor:pointer}
+.seg span{display:block;width:100%;height:4px;border-radius:9999px;background:var(--line-strong);transition:background-color 250ms}
+.seg.is-done span{background:var(--success)}
+.seg.is-cur span{background:var(--ink)}
+.sets{border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden}
+.set{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:64px;padding:0 10px 0 18px}
+.set + .set,.edit + .set{border-top:1px solid var(--line)}
+.set-main{height:64px;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink);font-size:17px;font-weight:600;letter-spacing:-0.01em}
+.set-main.is-todo{color:var(--ink-muted);font-weight:500}
+.set-main.is-under{color:var(--warning-strong)}
+.tick{width:36px;height:36px;border-radius:9999px;border:2px solid var(--line-strong);background:none;display:grid;place-items:center;color:transparent;cursor:pointer;transition:background-color 150ms,border-color 150ms}
+.tick.is-done{background:var(--success);border-color:var(--success);color:white}
+.edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 18px 16px 54px;background:var(--surface)}
+.mini{display:flex;align-items:center;justify-content:space-between;height:44px;border-radius:9999px;background:var(--canvas);padding:0 4px}
+.mini button{width:36px;height:36px;border-radius:9999px;border:0;background:var(--surface);box-shadow:var(--shadow-card);font-size:18px;color:var(--ink-soft);cursor:pointer}
+.mini b{font-size:16px;font-weight:600;color:var(--ink)}
+.text-btn{height:40px;padding:0 4px;border:0;background:none;color:var(--ink-soft);font-size:14px;font-weight:500;cursor:pointer}
+.dock{position:absolute;left:16px;right:16px;bottom:20px;display:flex;align-items:center;gap:10px}
+.round{width:52px;height:52px;flex-shrink:0;border-radius:9999px;border:0;background:var(--surface);box-shadow:var(--shadow-float);display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.round:disabled{color:var(--line-strong);cursor:default}
+.pill{flex:1;height:52px;border-radius:9999px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:white;cursor:pointer}
+.focus{position:absolute;inset:0;background:var(--ink);color:var(--surface);display:flex;flex-direction:column}
+.f-mut{color:color-mix(in oklch, var(--surface) 58%, transparent)}
+.f-btn{height:48px;padding:0 22px;border-radius:9999px;border:0;background:color-mix(in oklch, var(--surface) 12%, transparent);color:var(--surface);font-size:15px;font-weight:600;cursor:pointer}
+.f-pm{width:52px;height:52px;border-radius:9999px;border:0;background:color-mix(in oklch, var(--surface) 12%, transparent);color:var(--surface);font-size:24px;cursor:pointer}
+.f-big{font-size:84px;font-weight:600;line-height:1;letter-spacing:-0.04em;font-variant-numeric:tabular-nums}
+.f-dot{width:8px;height:8px;border-radius:50%;background:color-mix(in oklch, var(--surface) 22%, transparent)}
+.f-dot.is-done{background:var(--success)}
+.f-dot.is-cur{background:var(--surface)}
+</style>
+</helmet>
+<div class="xt-canvas" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; font-family: var(--font-sans);">
+
+  <div style="height: 100%; display: flex; flex-direction: column;">
+    <div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 0;">
+      <a href="Main.dc.html" class="icon-btn" aria-label="Back to sessions">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      </a>
+      <span style="flex: 1;"></span>
+      <a href="workouts-session-finish.dc.html" style="height: 44px; padding: 0 12px; display: grid; place-items: center; font-size: 15px; font-weight: 600; color: var(--accent-strong);">Finish</a>
+      <button class="icon-btn" aria-label="More actions: add exercise, edit title, abandon session">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg>
+      </button>
+    </div>
+
+    <div style="padding: 4px 24px 0; display: flex; flex-direction: column; gap: 4px;">
+      <p class="num" style="font-size: 13px; font-weight: 500; color: var(--ink-muted);">Push day · 58 min</p>
+      <h1 style="font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; color: var(--ink);">{{ex.name}}</h1>
+      <sc-if value="{{ex.hasCue}}" hint-placeholder-val="{{true}}">
+        <p style="font-size: 14px; color: var(--ink-soft);">{{ex.cue}}</p>
+      </sc-if>
+    </div>
+
+    <nav style="display: flex; gap: 6px; padding: 10px 24px 14px;" aria-label="Exercises">
+      <sc-for list="{{segs}}" as="g" hint-placeholder-count="4">
+        <button class="{{g.cls}}" onClick="{{g.go}}" aria-label="{{g.label}}" aria-current="{{g.current}}"><span></span></button>
+      </sc-for>
+    </nav>
+
+    <main style="flex: 1; min-height: 0; padding: 0 16px 100px; display: flex; flex-direction: column; gap: 6px;">
+      <div class="sets">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+          <div class="set">
+            <span class="num" style="font-size: 14px; font-weight: 600; color: var(--ink-muted);">{{r.n}}</span>
+            <button class="{{r.mainCls}}" onClick="{{r.toggleEdit}}" aria-expanded="{{r.open}}" aria-label="{{r.editLabel}}"><span class="num">{{r.text}}</span></button>
+            <button class="{{r.tickCls}}" onClick="{{r.tick}}" aria-pressed="{{r.pressed}}" aria-label="{{r.tickLabel}}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </button>
+          </div>
+          <sc-if value="{{r.showEdit}}" hint-placeholder-val="{{false}}">
+            <div class="edit">
+              <div class="mini" role="group" aria-label="Reps">
+                <button onClick="{{r.repsDown}}" aria-label="One rep less">−</button>
+                <b class="num">{{r.reps}}</b>
+                <button onClick="{{r.repsUp}}" aria-label="One rep more">+</button>
+              </div>
+              <div class="mini" role="group" aria-label="Weight in kg">
+                <button onClick="{{r.kgDown}}" aria-label="2.5 kg less">−</button>
+                <b class="num">{{r.kg}}</b>
+                <button onClick="{{r.kgUp}}" aria-label="2.5 kg more">+</button>
+              </div>
+            </div>
+          </sc-if>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 16px; padding: 0 8px;">
+        <button class="text-btn" onClick="{{addSet}}">+ Set</button>
+        <button class="text-btn">Note</button>
+      </div>
+    </main>
+  </div>
+
+  <div class="dock">
+    <button class="round" onClick="{{prev}}" disabled="{{noPrev}}" aria-label="Previous exercise">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </button>
+    <button class="pill bg-brand" style="box-shadow: var(--shadow-brand);" onClick="{{enterFocus}}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+      Focus
+    </button>
+    <button class="round" onClick="{{next}}" disabled="{{noNext}}" aria-label="Next exercise">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+
+  <sc-if value="{{focus.on}}" hint-placeholder-val="{{false}}">
+    <section class="focus" role="dialog" aria-label="Focus mode">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 0 20px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <p class="f-mut" style="font-size: 13px; font-weight: 500;">{{focus.exName}}</p>
+          <div style="display: flex; gap: 6px;">
+            <sc-for list="{{focus.dots}}" as="d" hint-placeholder-count="3"><span class="{{d.cls}}"></span></sc-for>
+          </div>
+        </div>
+        <button class="icon-btn" style="color: var(--surface);" onClick="{{exitFocus}}" aria-label="Leave focus mode">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+
+      <sc-if value="{{focus.isRest}}" hint-placeholder-val="{{true}}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 24px 40px;">
+          <div style="position: relative; width: 260px; height: 260px;">
+            <svg width="260" height="260" viewBox="0 0 260 260" role="img" aria-label="{{focus.restLabel}}">
+              <circle cx="130" cy="130" r="116" fill="none" stroke="color-mix(in oklch, var(--surface) 12%, transparent)" stroke-width="8"></circle>
+              <circle cx="130" cy="130" r="116" fill="none" stroke="var(--accent-line)" stroke-width="8" stroke-linecap="round" stroke-dasharray="729" stroke-dashoffset="{{focus.offset}}" transform="rotate(-90 130 130)" style="transition: stroke-dashoffset 1s linear;"></circle>
+            </svg>
+            <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;">
+              <span class="f-big" style="font-size: 72px;">{{focus.time}}</span>
+              <span class="f-mut" style="font-size: 14px;">Rest</span>
+            </div>
+          </div>
+          <div style="text-align: center; display: flex; flex-direction: column; gap: 4px;">
+            <p class="f-mut" style="font-size: 13px;">Up next</p>
+            <p style="font-size: 18px; font-weight: 600;">{{focus.upNext}}</p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="f-btn" onClick="{{focus.more}}">+30 s</button>
+            <button class="f-btn" style="background: var(--surface); color: var(--ink);" onClick="{{focus.go}}">Start now</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{focus.isSet}}" hint-placeholder-val="{{false}}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; padding: 0 24px 32px;">
+          <div style="text-align: center; display: flex; flex-direction: column; gap: 6px;">
+            <p class="f-mut" style="font-size: 14px;">Set {{focus.setN}} of {{focus.setTotal}}</p>
+            <p class="f-mut num" style="font-size: 13px;">{{focus.target}}</p>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 12px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 14px;">
+              <span class="f-big">{{focus.reps}}</span>
+              <span class="f-mut" style="font-size: 13px;">reps</span>
+              <div style="display: flex; gap: 10px;">
+                <button class="f-pm" onClick="{{focus.repsDown}}" aria-label="One rep less">−</button>
+                <button class="f-pm" onClick="{{focus.repsUp}}" aria-label="One rep more">+</button>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 14px;">
+              <span class="f-big">{{focus.kg}}</span>
+              <span class="f-mut" style="font-size: 13px;">kg</span>
+              <div style="display: flex; gap: 10px;">
+                <button class="f-pm" onClick="{{focus.kgDown}}" aria-label="2.5 kg less">−</button>
+                <button class="f-pm" onClick="{{focus.kgUp}}" aria-label="2.5 kg more">+</button>
+              </div>
+            </div>
+          </div>
+          <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <button class="pill bg-brand" style="width: 100%; flex: none; height: 60px; font-size: 17px; box-shadow: var(--shadow-brand);" onClick="{{focus.log}}">Done</button>
+            <button class="f-btn" style="background: none;" onClick="{{focus.skip}}">Skip set</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{focus.isEnd}}" hint-placeholder-val="{{false}}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 0 24px 40px;">
+          <span style="width: 96px; height: 96px; border-radius: 9999px; display: grid; place-items: center; background: var(--success); color: white;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </span>
+          <p style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">Every set is done</p>
+          <a href="workouts-session-finish.dc.html" class="pill bg-brand" style="width: 100%; flex: none; height: 60px; box-shadow: var(--shadow-brand);">Finish session</a>
+          <button class="f-btn" style="background: none;" onClick="{{exitFocus}}">Back to the list</button>
+        </div>
+      </sc-if>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startInFocus":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+const FOCUS_DEFAULT = true;
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+const empty = () => ({ r: '', kg: '', done: false });
+this.state = {
+focusOn: null,
+cur: 1,
+open: '',
+phase: 'set',
+fEx: 1,
+fSet: 2,
+restLeft: 0,
+sets: [
+[{ r: '8', kg: '80', done: true }, { r: '8', kg: '80', done: true }, { r: '7', kg: '80', done: true }, { r: '6', kg: '80', done: true }],
+[{ r: '12', kg: '26', done: true }, { r: '7', kg: '26', done: true }, empty()],
+[empty(), empty(), empty()],
+[empty(), empty(), empty()]
+]
+};
+}
+componentDidMount() {
+// Focus mode: the rest timer ticks, then the set screen opens on its own
+this.timer = setInterval(() => {
+const s = this.state;
+if (!this.isFocus(s) || s.phase !== 'rest') return;
+if (s.restLeft <= 1) this.setState({ phase: 'set', restLeft: 0 });
+else this.setState({ restLeft: s.restLeft - 1 });
+}, 1000);
+}
+isFocus(s) {
+// null = never toggled: the startInFocus tweak decides
+return s.focusOn !== null ? s.focusOn : (this.props.startInFocus ?? FOCUS_DEFAULT);
+}
+componentWillUnmount() {
+clearInterval(this.timer);
+}
+renderVals() {
+const EX = [
+{ name: 'Bench press', rest: 120, cue: 'Two seconds down', lo: 6, hi: 8, kg: 80, planned: 4 },
+{ name: 'Incline dumbbell press', rest: 90, cue: '', lo: 8, hi: 12, kg: 26, planned: 3 },
+{ name: 'Dips', rest: 90, cue: 'Lean forward, elbows back', lo: 8, hi: 12, kg: 0, planned: 3 },
+{ name: 'Triceps pushdown', rest: 60, cue: '', lo: 10, hi: 15, kg: 25, planned: 3 }
+];
+const st = this.state;
+const { cur, open, sets } = st;
+const patch = (i, j, p) => this.setState({ sets: this.state.sets.map((l, a) => a !== i ? l : l.map((s, b) => (b === j ? { ...s, ...p } : s))) });
+const valueOf = (i, j) => {
+const s = sets[i][j];
+const e = EX[i];
+const extra = j >= e.planned;
+return { reps: s.r !== '' ? s.r : (extra ? '0' : String(e.lo)), kg: s.kg !== '' ? s.kg : String(e.kg) };
+};
+const bump = (i, j, field, v, d) => patch(i, j, { [field]: String(Math.max(0, Math.round((Number(v) + d) * 10) / 10)) });
+const kgText = (kg) => (kg === '0' ? 'BW' : kg + ' kg');
+const targetText = (e, j) => (j < e.planned ? e.lo + '–' + e.hi + ' × ' + (e.kg === 0 ? 'BW' : e.kg + ' kg') : 'Free set');
+
+// Next set still to do, from (i, j) onwards; null when the whole session is done
+const nextTodo = (i, j) => {
+for (let a = i; a < EX.length; a++) {
+for (let b = a === i ? j : 0; b < sets[a].length; b++) if (!sets[a][b].done) return [a, b];
+}
+for (let a = 0; a < EX.length; a++) for (let b = 0; b < sets[a].length; b++) if (!sets[a][b].done && !(a === i && b === j)) return [a, b];
+return null;
+};
+
+const e = EX[cur];
+const rows = sets[cur].map((s, j) => {
+const key = cur + '-' + j;
+const v = valueOf(cur, j);
+const under = s.done && j < e.planned && Number(s.r) < e.lo;
+return {
+n: j + 1,
+text: s.done ? s.r + ' × ' + kgText(s.kg) : targetText(e, j),
+mainCls: 'set-main' + (s.done ? (under ? ' is-under' : '') : ' is-todo'),
+tickCls: s.done ? 'tick is-done' : 'tick',
+pressed: s.done ? 'true' : 'false',
+tickLabel: s.done ? 'Set ' + (j + 1) + ' done, tap to untick' : 'Tick set ' + (j + 1) + ' with its target',
+editLabel: 'Edit set ' + (j + 1),
+open: open === key ? 'true' : 'false',
+showEdit: open === key,
+reps: v.reps,
+kg: v.kg,
+toggleEdit: () => this.setState({ open: open === key ? '' : key }),
+tick: () => patch(cur, j, s.done ? { done: false } : { done: true, r: v.reps, kg: v.kg }),
+repsDown: () => bump(cur, j, 'r', v.reps, -1),
+repsUp: () => bump(cur, j, 'r', v.reps, 1),
+kgDown: () => bump(cur, j, 'kg', v.kg, -2.5),
+kgUp: () => bump(cur, j, 'kg', v.kg, 2.5)
+};
+});
+
+const segs = EX.map((x, i) => {
+const done = sets[i].every((s) => s.done);
+return {
+cls: 'seg' + (i === cur ? ' is-cur' : done ? ' is-done' : ''),
+current: i === cur ? 'step' : 'false',
+label: x.name + (done ? ', done' : ''),
+go: () => this.setState({ cur: i, open: '' })
+};
+});
+
+// Focus mode
+const { fEx, fSet, phase, restLeft } = st;
+const fe = EX[fEx];
+const fv = sets[fEx][fSet] ? valueOf(fEx, fSet) : { reps: '', kg: '' };
+const moveOn = () => {
+const n = nextTodo(fEx, fSet + 1);
+if (!n) { this.setState({ phase: 'end' }); return; }
+this.setState({ phase: 'rest', fEx: n[0], fSet: n[1], restLeft: EX[n[0]].rest, cur: n[0] });
+};
+const restTotal = Math.max(fe.rest, restLeft);
+const left = Math.max(0, restLeft);
+const focus = {
+on: this.isFocus(st),
+isRest: phase === 'rest',
+isSet: phase === 'set',
+isEnd: phase === 'end',
+exName: fe.name,
+dots: sets[fEx].map((s, j) => ({ cls: 'f-dot' + (s.done ? ' is-done' : j === fSet && phase !== 'end' ? ' is-cur' : '') })),
+time: Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'),
+offset: String(Math.round(729 * (1 - left / restTotal))),
+restLabel: left + ' seconds of rest left',
+upNext: 'Set ' + (fSet + 1) + ' · ' + targetText(fe, fSet),
+more: () => this.setState({ restLeft: restLeft + 30 }),
+go: () => this.setState({ phase: 'set', restLeft: 0 }),
+setN: fSet + 1,
+setTotal: sets[fEx].length,
+target: 'Target ' + targetText(fe, fSet),
+reps: fv.reps,
+kg: fv.kg === '0' ? 'BW' : fv.kg,
+repsDown: () => bump(fEx, fSet, 'r', fv.reps, -1),
+repsUp: () => bump(fEx, fSet, 'r', fv.reps, 1),
+kgDown: () => bump(fEx, fSet, 'kg', fv.kg, -2.5),
+kgUp: () => bump(fEx, fSet, 'kg', fv.kg, 2.5),
+log: () => { patch(fEx, fSet, { done: true, r: fv.reps, kg: fv.kg }); moveOn(); },
+skip: moveOn
+};
+
+return {
+ex: { name: e.name, cue: e.cue, hasCue: e.cue !== '' },
+segs,
+rows,
+focus,
+noPrev: cur === 0,
+noNext: cur === EX.length - 1,
+prev: () => this.setState({ cur: Math.max(0, cur - 1), open: '' }),
+next: () => this.setState({ cur: Math.min(EX.length - 1, cur + 1), open: '' }),
+addSet: () => this.setState({ sets: sets.map((l, a) => (a === cur ? [...l, { r: '', kg: '', done: false }] : l)) }),
+enterFocus: () => {
+const n = nextTodo(cur, 0);
+if (!n) { this.setState({ focusOn: true, phase: 'end' }); return; }
+this.setState({ focusOn: true, phase: 'rest', fEx: n[0], fSet: n[1], restLeft: EX[n[0]].rest, open: '' });
+},
+exitFocus: () => this.setState({ focusOn: false, cur: fEx })
+};
+}
+}
+</script>
+</body>
+</html>

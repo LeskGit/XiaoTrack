@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Finish session</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="shared/xt-tokens.css">
+<link rel="stylesheet" href="ds/xiaotrack/components/bundle.css">
+<link rel="stylesheet" href="shared/xt-modern.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+.stat-v{font-size:24px;font-weight:700;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.feel{height:44px;border:0;border-radius:9999px;background:var(--canvas);color:var(--ink-soft);font:inherit;font-size:15px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color 150ms,color 150ms}
+.feel.is-in{background:var(--accent-soft);color:var(--accent-strong)}
+.feel.is-on{background:var(--ink);color:var(--surface)}
+</style>
+</helmet>
+<div class="xt-canvas" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-sans);">
+
+  <div class="m-top">
+    <a href="workouts-session-live.dc.html" class="m-icon" aria-label="Back to the session">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+  </div>
+
+  <div class="m-head">
+    <span class="m-sub">Push day</span>
+    <h1 class="m-title">Finish session</h1>
+  </div>
+
+  <main class="m-main" style="gap: 14px;">
+    <div class="m-card" style="padding: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <svg width="52" height="52" viewBox="0 0 56 56" role="img" aria-label="12 of 14 sets done">
+          <circle cx="28" cy="28" r="23" fill="none" stroke="var(--line)" stroke-width="6"></circle>
+          <circle cx="28" cy="28" r="23" fill="none" stroke="var(--success)" stroke-width="6" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="21" transform="rotate(-90 28 28)"></circle>
+        </svg>
+        <div><p class="stat-v">12/14</p><p class="m-sub">sets</p></div>
+      </div>
+      <div><p class="stat-v">58 min</p><p class="m-sub">duration</p></div>
+    </div>
+
+    <p role="note" class="m-note is-warning">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.01"></path></svg>
+      <span><strong>Triceps pushdown</strong> will be marked as skipped</span>
+    </p>
+
+    <section class="m-card" style="padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between;">
+        <h2 id="feel-title" class="m-name">How did it feel?</h2>
+        <span class="m-sub">{{feelingText}}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;" role="radiogroup" aria-labelledby="feel-title">
+        <sc-for list="{{scale}}" as="s" hint-placeholder-count="10">
+          <button class="{{s.cls}}" onClick="{{s.pick}}" role="radio" aria-checked="{{s.on}}">{{s.n}}</button>
+        </sc-for>
+      </div>
+    </section>
+
+    <textarea class="m-field" placeholder="Notes: sleep, energy, anything worth remembering" aria-label="Session notes">Short on sleep, still a good push.</textarea>
+  </main>
+
+  <div class="m-dock">
+    <a href="workouts-session-live.dc.html" class="m-ghost">Keep going</a>
+    <a href="workouts-session-done.dc.html" class="m-cta">Finish</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { feeling: 7 };
+}
+renderVals() {
+const f = this.state.feeling;
+// The scale fills up to the picked value, like a gauge
+const scale = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({
+n,
+on: n === f ? 'true' : 'false',
+cls: n === f ? 'feel is-on' : f && n < f ? 'feel is-in' : 'feel',
+// Tapping the picked value again clears it: the feeling is optional
+pick: () => this.setState({ feeling: n === f ? null : n })
+}));
+return { scale, feelingText: f ? f + ' / 10' : 'Optional' };
+}
+}
+</script>
+</body>
+</html>

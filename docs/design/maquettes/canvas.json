@@ -1,42 +1,330 @@
 {
   "v": 3,
-  "createdOnFiles": { "v": 1, "at": "2026-11-23T00:10:00Z" },
-  "title": "XiaoTrack Mockups",
-  "launch": { "view": "canvas", "page": "workouts" },
-  "pages": [{ "id": "workouts", "name": "Workouts" }],
+  "attachments": {},
   "boards": {
-    "Main.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "Sessions · list (phone)", "page": "workouts", "is_interactive": true },
-    "workouts-session-new.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "title": "New session (phone)", "page": "workouts", "is_interactive": true },
-    "workouts-session-planned.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "Session · planned (phone)", "page": "workouts", "is_interactive": true },
-    "workouts-session-live.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "title": "Session · in progress (phone)", "page": "workouts", "is_interactive": true },
-    "workouts-session-done.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 844, "title": "Session · done (phone)", "page": "workouts", "is_interactive": true },
-    "workouts-exercises.dc.html": { "x": 0, "y": 1264, "w": 390, "h": 844, "title": "Exercises · catalog (phone)", "page": "workouts", "is_interactive": true },
-    "workouts-exercise-new.dc.html": { "x": 470, "y": 1264, "w": 390, "h": 844, "title": "New personal exercise (phone)", "page": "workouts", "is_interactive": true },
-    "workouts-exercise-detail.dc.html": { "x": 940, "y": 1264, "w": 390, "h": 844, "title": "Exercise · detail and note (phone)", "page": "workouts", "is_interactive": true },
-    "workouts-sessions-desktop.dc.html": { "x": 0, "y": 2528, "w": 1280, "h": 900, "title": "Sessions · list (desktop)", "page": "workouts", "expand": "fill" },
-    "workouts-session-live-desktop.dc.html": { "x": 1360, "y": 2528, "w": 1280, "h": 900, "title": "Session · in progress (desktop)", "page": "workouts", "expand": "fill" },
-    "workouts-exercises-desktop.dc.html": { "x": 2720, "y": 2528, "w": 1280, "h": 900, "title": "Exercises · catalog (desktop)", "page": "workouts", "expand": "fill" }
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Sessions · list (phone)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "workouts-exercise-detail.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Exercise · detail and preferences (phone)",
+      "w": 390,
+      "x": 470,
+      "y": 1264
+    },
+    "workouts-exercise-new-desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "New personal exercise (desktop)",
+      "w": 1280,
+      "x": 1360,
+      "y": 3848
+    },
+    "workouts-exercise-new.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "New personal exercise (phone)",
+      "w": 390,
+      "x": 940,
+      "y": 1264
+    },
+    "workouts-exercise-picker-desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Add exercise (desktop)",
+      "w": 1280,
+      "x": 4080,
+      "y": 2528
+    },
+    "workouts-exercise-picker.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Add exercise (phone)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "workouts-exercises-desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Exercises · catalog and detail (desktop)",
+      "w": 1280,
+      "x": 0,
+      "y": 3848
+    },
+    "workouts-exercises.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Exercises · catalog (phone)",
+      "w": 390,
+      "x": 0,
+      "y": 1264
+    },
+    "workouts-session-done-desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Session · done (desktop)",
+      "w": 1280,
+      "x": 8160,
+      "y": 2528
+    },
+    "workouts-session-done.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Session · done (phone)",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "workouts-session-exercise.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Session · exercise sheet (phone)",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "workouts-session-finish-desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Finish session (desktop)",
+      "w": 1280,
+      "x": 6800,
+      "y": 2528
+    },
+    "workouts-session-finish.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Finish session (phone)",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "workouts-session-focus.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Focus mode · V2, parked (phone)",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "workouts-session-live-desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Session · in progress (desktop)",
+      "w": 1280,
+      "x": 5440,
+      "y": 2528
+    },
+    "workouts-session-live.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Session · in progress (phone)",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "workouts-session-new-desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "New session (desktop)",
+      "w": 1280,
+      "x": 1360,
+      "y": 2528
+    },
+    "workouts-session-new.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "New session (phone)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "workouts-session-planned-desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Session · planned (desktop)",
+      "w": 1280,
+      "x": 2720,
+      "y": 2528
+    },
+    "workouts-session-planned.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Session · planned (phone)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "workouts-sessions-desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "workouts",
+      "title": "Sessions · list (desktop)",
+      "w": 1280,
+      "x": 0,
+      "y": 2528
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-23T00:10:00Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/artifact/8eEDLkekqUK9GJgvHxFhRi",
+      "copiedAt": "2026-11-23T00:10:00Z",
+      "namespace": "xiaotrack",
+      "title": "XiaoTrack",
+      "version": "1795388402-8f0b"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t-sessions",
+    "t-exercises",
+    "t-desktop",
+    "t-desktop-ex",
+    "n-rules",
+    "n-api",
+    "n-api-ex",
+    "n-desktop"
+  ],
+  "notes": {
+    "n-api": {
+      "fill": "blue",
+      "page": "workouts",
+      "text": "API behind each screen\n\nList: GET /sessions (title, date, status, exercise count only)\nNew: POST /sessions {title?, scheduledDate?}\nPlanned: GET /sessions/:id, PATCH and DELETE /sessions/:id, PATCH /session-exercises/:id, sets, PATCH .../exercises/order, POST /sessions/:id/start\nAdd exercise: GET /exercises, POST /sessions/:id/exercises {exerciseId, setCount}\nLive: PATCH /session-sets/:id {actual*, rpe, notes, completed}, PATCH /session-exercises/:id {notes, status}\nFinish: POST /sessions/:id/finish {feeling, notes}\nDone: POST /sessions/:id/reopen",
+      "w": 400,
+      "x": -520,
+      "y": 600
+    },
+    "n-api-ex": {
+      "fill": "blue",
+      "page": "workouts",
+      "text": "Exercises\n\nCatalog: GET /exercises (archived included: the front hides them and puts favourites first)\nDetail: PATCH /exercises/:id/preferences {state, defaultRestSeconds}, PATCH /exercises/:id (personal only)\nNew: POST /exercises\n\nGone since the 27/11 revision: the durable note, and \"used in N sessions\" (no endpoint).",
+      "w": 400,
+      "x": -520,
+      "y": 1264
+    },
+    "n-desktop": {
+      "fill": "blue",
+      "page": "workouts",
+      "text": "Desktop: the same screens, wider, same look (shared/xt-modern.css, d-* classes).\n\nShell: no header bar; brand, pill nav and user sit on the canvas in a left column. This changes MainLayout (header + sidebar panels today): to decide before coding.\n\nLive and planned: exercise cards on the left (pills), the picked exercise's panel on the right (no sheet).\nNew session, Add exercise, Finish and New exercise open as dialogs over the screen they start from.\nCatalog: list on the left, picked exercise's detail on the right.",
+      "w": 400,
+      "x": -520,
+      "y": 2528
+    },
+    "n-rules": {
+      "fill": "orange",
+      "page": "workouts",
+      "text": "Workouts V1, as the API of 2026-11-29 serves it (docs/workouts/00-cadrage-v1.md).\n\nPhone first: sets are logged at the gym. Desktop: see the note further down.\n\nA session has a title (server default \"Workout Nov 29\") and an optional date.\nTargets freeze at Start. Done is read-only until reopened (pencil).\nOnly one session in progress at a time.\n\nVisual language (2026-11-30, phone):\n- No help text: the screen explains itself.\n- Never say a thing twice (status = section or colour, no badge).\n- Numbers are drawn: ring = sets done, dots = sets (green on target, amber below), bars on a target band, 10-segment feeling gauge.\n- Live: overview of exercise cards (planned sets as pills: target while to do, reps done once ticked). Grip = drag to reorder. Tap a card: exercise sheet with reps/kg steppers per set (start at the target), tick, RPE and note, conclusion, Skip or Done · next. Nothing is forced until Finish.\n- Exercise sheet artboard = a copy of the live one opening on the sheet (openExercise tweak): edit the live file, then copy it.\n- Focus mode (dark, rest timer then one set): parked for V2, its artboard is a frozen draft.\n- Look (validated 2026-11-30): no header bar, big 30px title, borderless cards on the canvas, pill fields and buttons, ink for what is picked, one floating gradient CTA per screen. Classes in shared/xt-modern.css (m-*).",
+      "w": 400,
+      "x": -520,
+      "y": 0
+    },
+    "t-desktop": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "workouts",
+      "text": "Workouts · sessions (desktop)",
+      "w": 240,
+      "x": 0,
+      "y": 2228
+    },
+    "t-desktop-ex": {
+      "kind": "title1",
+      "maxW": 2640,
+      "page": "workouts",
+      "text": "Workouts · exercises (desktop)",
+      "w": 240,
+      "x": 0,
+      "y": 3548
+    },
+    "t-exercises": {
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "workouts",
+      "text": "Workouts · exercises (phone)",
+      "w": 240,
+      "x": 0,
+      "y": 964
+    },
+    "t-sessions": {
+      "kind": "title1",
+      "maxW": 4150,
+      "page": "workouts",
+      "text": "Workouts · sessions (phone)",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
   },
   "order": [
     "Main.dc.html",
     "workouts-session-new.dc.html",
     "workouts-session-planned.dc.html",
+    "workouts-exercise-picker.dc.html",
     "workouts-session-live.dc.html",
+    "workouts-session-exercise.dc.html",
+    "workouts-session-focus.dc.html",
+    "workouts-session-finish.dc.html",
     "workouts-session-done.dc.html",
     "workouts-exercises.dc.html",
-    "workouts-exercise-new.dc.html",
     "workouts-exercise-detail.dc.html",
+    "workouts-exercise-new.dc.html",
     "workouts-sessions-desktop.dc.html",
+    "workouts-session-new-desktop.dc.html",
+    "workouts-session-planned-desktop.dc.html",
+    "workouts-exercise-picker-desktop.dc.html",
     "workouts-session-live-desktop.dc.html",
-    "workouts-exercises-desktop.dc.html"
+    "workouts-session-finish-desktop.dc.html",
+    "workouts-session-done-desktop.dc.html",
+    "workouts-exercises-desktop.dc.html",
+    "workouts-exercise-new-desktop.dc.html"
   ],
-  "notes": {
-    "t-sessions": { "x": 0, "y": -300, "text": "Workouts · free sessions (phone)", "kind": "title1", "maxW": 2270, "page": "workouts" },
-    "t-exercises": { "x": 0, "y": 964, "text": "Workouts · exercises (phone)", "kind": "title1", "maxW": 1330, "page": "workouts" },
-    "t-desktop": { "x": 0, "y": 2228, "text": "Workouts · desktop variants", "kind": "title1", "maxW": 4000, "page": "workouts" },
-    "n-rules": { "x": -520, "y": 0, "w": 400, "size": "s", "fill": "yellow", "page": "workouts", "text": "Workouts V1 (docs/workouts/00-cadrage-v1.md).\n\nMobile first: the athlete logs sets at the gym, on a phone. Desktop variants follow the app shell (header + sidebar).\n\nData follows the model: a session has NO name column, so it is shown by its date and its exercises. Everything is typed by hand, no calculation.\n\nStatus: Planned (neutral), In progress (warning, pulsing), Done (success).\n\nOne primary (gradient) button per screen." }
-  },
-  "designSystems": [
-    { "title": "XiaoTrack", "namespace": "xiaotrack", "artifact": "https://claude.ai/artifact/8eEDLkekqUK9GJgvHxFhRi", "version": "1795388402-8f0b", "copiedAt": "2026-11-23T00:10:00Z" }
-  ]
+  "pages": [
+    {
+      "id": "workouts",
+      "name": "Workouts"
+    }
+  ],
+  "title": "XiaoTrack Mockups"
 }

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planned session, desktop</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="shared/xt-tokens.css">
+<link rel="stylesheet" href="ds/xiaotrack/components/bundle.css">
+<link rel="stylesheet" href="shared/xt-modern.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-width:44px;height:28px;padding:0 10px;box-sizing:border-box;border-radius:9999px;display:inline-grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;border:1.5px dashed var(--line-strong);color:var(--ink-muted)}
+.pill.is-ok{border:0;background:var(--success-soft);color:var(--success-strong)}
+.pill.is-under{border:0;background:var(--warning-soft);color:var(--warning-strong)}
+.pick-card{display:flex;align-items:stretch;width:100%;border:0;border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-card);font:inherit;text-align:left;color:inherit;cursor:pointer;transition:box-shadow 150ms}
+.pick-card.is-on{box-shadow:0 0 0 2px var(--accent),var(--shadow-card-hover)}
+.f{height:42px;width:100%;box-sizing:border-box;padding:0 10px;border:0;border-radius:9999px;background:var(--canvas);font:inherit;font-size:15px;font-weight:600;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums}
+.f::placeholder{color:var(--ink-muted);font-weight:500}
+.sets{display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr)) 36px;gap:10px;align-items:center}
+.sets.is-time{grid-template-columns:28px repeat(2,minmax(0,1fr)) 36px}
+.n{font-size:14px;font-weight:600;color:var(--ink-muted);font-variant-numeric:tabular-nums}
+.add-max{height:42px;width:100%;border:1.5px dashed var(--line-strong);border-radius:9999px;background:none;color:var(--ink-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.x{width:36px;height:36px;border:0;border-radius:9999px;background:none;display:grid;place-items:center;color:var(--ink-muted);cursor:pointer}
+</style>
+</helmet>
+<div class="xt-canvas" style="position: relative;">
+<div class="d-page">
+  <aside class="d-side">
+    <div class="d-brand"><span class="d-brand-mark">X</span><span class="text-brand" style="font-size: 17px; font-weight: 700;">XiaoTrack</span></div>
+    <nav class="d-nav" aria-label="Main">
+      <a href="#"><span class="tone-tile">D</span>Dashboard</a>
+      <a href="workouts-sessions-desktop.dc.html" class="is-active" style="--tone: var(--domain-workouts);" aria-current="page"><span class="tone-tile is-active">W</span>Workouts</a>
+      <a href="#" style="--tone: var(--domain-nutrition);"><span class="tone-tile">N</span>Nutrition</a>
+      <a href="#" style="--tone: var(--domain-planning);"><span class="tone-tile">P</span>Planning</a>
+      <a href="#" style="--tone: var(--domain-habits);"><span class="tone-tile">H</span>Habits</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 0 8px;">
+      <span style="width: 34px; height: 34px; border-radius: 9999px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); font-size: 14px; font-weight: 600;">T</span>
+      <span style="font-size: 14px; font-weight: 600; color: var(--ink-soft);">Thomas</span>
+    </div>
+  </aside>
+  <main class="d-main">
+    <div class="d-wrap">
+        <div class="d-titlebar">
+          <a href="workouts-sessions-desktop.dc.html" class="m-icon" aria-label="Back to sessions"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+          <button style="flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer;" aria-label="Edit title and date">
+            <span class="m-sub" style="display: block;">Tomorrow · Mon 30 Nov · 4 exercises · 13 sets</span>
+            <span style="display: flex; align-items: center; gap: 10px; color: var(--ink-muted);"><span class="m-title">Leg day</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></span>
+          </button>
+          <button class="m-icon" aria-label="More actions: delete session"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg></button>
+          <a href="workouts-session-live-desktop.dc.html" class="d-cta"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg> Start session</a>
+        </div>
+
+        <sc-if value="{{conflict}}" hint-placeholder-val="{{false}}">
+          <a href="workouts-session-live-desktop.dc.html" role="alert" class="m-note is-warning"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.01"></path></svg><span style="flex: 1;"><strong>Push day</strong> is already in progress</span><span style="text-decoration: underline;">Open</span></a>
+        </sc-if>
+
+        <div class="d-cols">
+          <div class="d-col-side">
+            <sc-for list="{{list}}" as="ex" hint-placeholder-count="4">
+              <button class="{{ex.cls}}" onClick="{{ex.pick}}" aria-pressed="{{ex.on}}">
+                <span class="m-grip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"></circle><circle cx="15" cy="6" r="1.7"></circle><circle cx="9" cy="12" r="1.7"></circle><circle cx="15" cy="12" r="1.7"></circle><circle cx="9" cy="18" r="1.7"></circle><circle cx="15" cy="18" r="1.7"></circle></svg></span>
+                <span style="flex: 1; min-width: 0; padding: 14px 16px 14px 0; display: flex; flex-direction: column; gap: 8px;">
+                  <span><span class="m-name" style="display: block;">{{ex.name}}</span><span class="m-sub" style="display: block;">{{ex.summary}}</span></span>
+                  <span class="pills" aria-hidden="true"><sc-for list="{{ex.pills}}" as="p" hint-placeholder-count="3"><span class="pill">{{p}}</span></sc-for></span>
+                </span>
+              </button>
+            </sc-for>
+            <a href="workouts-exercise-picker-desktop.dc.html" class="m-text" style="align-self: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add exercise</a>
+          </div>
+
+          <section class="d-col-main m-card" style="padding: 24px; display: flex; flex-direction: column; gap: 18px;">
+            <div style="display: flex; align-items: flex-start; gap: 12px;">
+              <div style="flex: 1;"><h2 class="m-h2">{{sel.name}}</h2><p class="m-sub">{{sel.records}}</p></div>
+              <button class="m-text" style="color: var(--danger-strong);">Remove</button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+              <div class="m-stp" style="width: 170px;" role="group" aria-label="Rest between sets">
+                <button aria-label="15 seconds less">−</button><b>Rest {{sel.rest}} s</b><button aria-label="15 seconds more">+</button>
+              </div>
+              <input class="m-field-soft" style="flex: 1 1 260px; width: auto;" value="{{sel.cue}}" placeholder="Cue, e.g. slow descent" aria-label="Cue, shown during the sets">
+            </div>
+            <sc-if value="{{sel.isReps}}" hint-placeholder-val="{{true}}">
+              <div class="sets">
+                <span></span><span class="m-lbl" style="text-align: center;">Reps</span><span class="m-lbl" style="text-align: center;">to</span><span class="m-lbl" style="text-align: center;">kg</span><span></span>
+                <sc-for list="{{sets}}" as="s" hint-placeholder-count="4">
+                  <span class="n">{{s.n}}</span>
+                  <input class="f" inputmode="numeric" value="{{s.reps}}" placeholder="—" aria-label="{{s.repsLabel}}">
+                  <div>
+                    <sc-if value="{{s.range}}" hint-placeholder-val="{{true}}"><input class="f" inputmode="numeric" value="{{s.max}}" aria-label="{{s.maxLabel}}"></sc-if>
+                    <sc-if value="{{s.exact}}" hint-placeholder-val="{{false}}"><button class="add-max" onClick="{{s.openRange}}" aria-label="{{s.rangeLabel}}">+</button></sc-if>
+                  </div>
+                  <input class="f" inputmode="decimal" value="{{s.kg}}" placeholder="—" aria-label="{{s.kgLabel}}">
+                  <button class="x" aria-label="{{s.removeLabel}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{sel.isTime}}" hint-placeholder-val="{{false}}">
+              <div class="sets is-time">
+                <span></span><span class="m-lbl" style="text-align: center;">Seconds</span><span class="m-lbl" style="text-align: center;">Meters</span><span></span>
+                <sc-for list="{{sets}}" as="s" hint-placeholder-count="3">
+                  <span class="n">{{s.n}}</span>
+                  <input class="f" inputmode="numeric" value="{{s.dur}}" placeholder="—" aria-label="{{s.durLabel}}">
+                  <input class="f" inputmode="numeric" value="{{s.dist}}" placeholder="—" aria-label="{{s.distLabel}}">
+                  <button class="x" aria-label="{{s.removeLabel}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <button class="m-text" style="align-self: flex-start;">+ Add set</button>
+          </section>
+        </div>
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startConflict":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { sel: 0, ranges: {} };
+}
+renderVals() {
+const data = [
+{ name: 'Back squat', profile: 'RW', rest: 120, cue: 'Knees out, brace before every descent.', sets: [{ r: 6, m: 8, kg: 80 }, { r: 6, m: 8, kg: 80 }, { r: 6, m: 8, kg: 80 }, { r: 8, m: null, kg: 70 }] },
+{ name: 'Romanian deadlift', profile: 'RW', rest: 90, cue: '', sets: [{ r: 8, m: 10, kg: 70 }, { r: 8, m: 10, kg: 70 }, { r: 8, m: 10, kg: 70 }] },
+{ name: 'Leg curl', profile: 'RW', rest: 60, cue: 'Seat on hole 4, slow negative.', sets: [{ r: 10, m: 12, kg: 35 }, { r: 10, m: 12, kg: 35 }, { r: 10, m: 12, kg: 35 }] },
+{ name: 'Plank', profile: 'DD', rest: 60, cue: '', sets: [{ dur: 60, dist: null }, { dur: 60, dist: null }, { dur: 60, dist: null }] }
+];
+const { sel, ranges } = this.state;
+const list = data.map((ex, i) => ({
+name: ex.name,
+summary: ex.sets.length + ' sets' + (ex.profile === 'RW' ? ' · ' + ex.sets[0].kg + ' kg' : '') + ' · rest ' + ex.rest + ' s',
+// Same pills as the live overview: one per planned set, its target
+pills: ex.sets.map((s) => (ex.profile === 'RW' ? (s.m ? s.r + '–' + s.m : String(s.r)) : s.dur + ' s')),
+cls: i === sel ? 'pick-card is-on' : 'pick-card',
+on: i === sel ? 'true' : 'false',
+pick: () => this.setState({ sel: i })
+}));
+const ex = data[sel];
+const sets = ex.sets.map((s, j) => {
+const key = sel + '-' + j;
+const range = ranges[key] ?? (s.m !== null && s.m !== undefined);
+const n = j + 1;
+return {
+n, reps: s.r ?? '', max: s.m ?? '', kg: s.kg ?? '', dur: s.dur ?? '', dist: s.dist ?? '',
+range, exact: !range,
+openRange: () => this.setState({ ranges: { ...ranges, [key]: true } }),
+repsLabel: 'Set ' + n + ' target reps', maxLabel: 'Set ' + n + ' target reps, top of the range',
+rangeLabel: 'Set ' + n + ': turn the reps into a range', kgLabel: 'Set ' + n + ' target weight in kg',
+durLabel: 'Set ' + n + ' target duration in seconds', distLabel: 'Set ' + n + ' target distance in meters, optional',
+removeLabel: 'Remove set ' + n
+};
+});
+return {
+list, sets,
+sel: { name: ex.name, rest: ex.rest, cue: ex.cue, isReps: ex.profile === 'RW', isTime: ex.profile === 'DD', records: ex.profile === 'RW' ? 'Reps and weight' : 'Time and distance' },
+conflict: this.props.startConflict ?? false
+};
+}
+}
+</script>
+</body>
+</html>

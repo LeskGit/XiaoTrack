@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="shared/xt-tokens.css">
 <link rel="stylesheet" href="ds/xiaotrack/components/bundle.css">
+<link rel="stylesheet" href="shared/xt-modern.css">
 </head>
 <body>
 <x-dc>
@@ -15,102 +16,113 @@
 body{margin:0}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,p{margin:0}
-.feel{height:32px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);font:inherit;font-size:13px;font-weight:500;cursor:pointer;font-variant-numeric:tabular-nums}
-.feel.is-on{background:var(--accent);border-color:var(--accent);color:white}
+.stat-v{font-size:24px;font-weight:700;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.seg{height:8px;flex:1;border-radius:9999px;background:var(--line)}
+.seg.is-on{background:var(--accent)}
+.ex{padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:end}
+.ex + .ex{border-top:1px solid var(--line)}
+.bars{position:relative;height:44px;display:flex;align-items:flex-end;gap:5px}
+.band{position:absolute;left:-4px;right:-4px;border-radius:4px;background:var(--success-soft)}
+.bar{position:relative;width:12px;border-radius:9999px;background:var(--success)}
+.bar.is-under{background:var(--warning)}
+.bar.is-missed{height:6px;background:var(--line-strong)}
 </style>
 </helmet>
 <div class="xt-canvas" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-sans);">
 
-  <header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--line);">
-    <a href="Main.dc.html" class="btn btn-ghost btn-icon" style="border-radius: 9999px;" aria-label="Back to sessions">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+  <div class="m-top">
+    <a href="Main.dc.html" class="m-icon" aria-label="Back to sessions">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
     </a>
-    <div style="flex: 1;">
-      <h1 style="font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ink);">Sat 22 Nov</h1>
-      <p class="tabular" style="font-size: 12px; color: var(--ink-muted);">17:05 – 18:09</p>
-    </div>
-    <span class="badge badge-success">Done</span>
-  </header>
-
-  <main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 14px;">
-
-    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
-      <div class="card" style="padding: 12px;">
-        <p style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">Duration</p>
-        <p class="tabular" style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink);">1 h 04</p>
-      </div>
-      <div class="card" style="padding: 12px;">
-        <p style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">Sets</p>
-        <p class="tabular" style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink);">15 / 15</p>
-      </div>
-      <div class="card" style="padding: 12px;">
-        <p style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">Exercises</p>
-        <p class="tabular" style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink);">4</p>
-      </div>
-    </div>
-
-    <section class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
-      <div style="display: flex; align-items: baseline; justify-content: space-between;">
-        <h2 style="font-size: 14px; font-weight: 600; color: var(--ink);">How did it feel?</h2>
-        <span class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">{{feeling}} / 10</span>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px;" role="group" aria-label="Feeling from 1 to 10">
-        <sc-for list="{{scale}}" as="s" hint-placeholder-count="10">
-          <button class="{{s.cls}}" onClick="{{s.pick}}" aria-pressed="{{s.on}}">{{s.n}}</button>
-        </sc-for>
-      </div>
-    </section>
-
-    <section style="display: flex; flex-direction: column; gap: 8px;">
-      <div style="display: flex; align-items: center; justify-content: space-between;">
-        <h2 class="section-label">Results</h2>
-        <a href="workouts-session-live.dc.html" class="btn btn-ghost" style="min-height: 32px;">Edit results</a>
-      </div>
-      <div class="card" style="padding: 4px 16px;">
-        <div style="padding: 10px 0; border-bottom: 1px solid var(--line);">
-          <div style="display: flex; justify-content: space-between; gap: 8px;"><h3 style="font-size: 14px; font-weight: 600; color: var(--ink);">Pull-up</h3><span class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">target 4 × 6–10</span></div>
-          <p class="tabular" style="font-size: 13px; color: var(--ink-soft);">10 · 9 · 7 · 6 reps · Bodyweight</p>
-        </div>
-        <div style="padding: 10px 0; border-bottom: 1px solid var(--line);">
-          <div style="display: flex; justify-content: space-between; gap: 8px;"><h3 style="font-size: 14px; font-weight: 600; color: var(--ink);">Barbell row</h3><span class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">target 4 × 8–10</span></div>
-          <p class="tabular" style="font-size: 13px; color: var(--ink-soft);">10 · 10 · 9 · 8 reps · 60 kg</p>
-        </div>
-        <div style="padding: 10px 0; border-bottom: 1px solid var(--line);">
-          <div style="display: flex; justify-content: space-between; gap: 8px;"><h3 style="font-size: 14px; font-weight: 600; color: var(--ink);">Face pull</h3><span class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">target 3 × 12–15</span></div>
-          <p class="tabular" style="font-size: 13px; color: var(--ink-soft);">15 · 14 · 12 reps · 20 kg</p>
-        </div>
-        <div style="padding: 10px 0;">
-          <div style="display: flex; justify-content: space-between; gap: 8px;"><h3 style="font-size: 14px; font-weight: 600; color: var(--ink);">Biceps curl</h3><span class="tabular" style="font-size: 12px; font-weight: 500; color: var(--ink-muted);">target 4 × 10–12</span></div>
-          <p class="tabular" style="font-size: 13px; color: var(--ink-soft);">12 · 11 · 10 · 9 reps · 12.5 kg</p>
-        </div>
-      </div>
-    </section>
-
-    <label class="field-label">Session notes
-      <textarea class="field">Grip gave up on the last row set.</textarea>
-    </label>
-  </main>
-
-  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 20px; background: var(--surface); border-top: 1px solid var(--line);">
-    <a href="Main.dc.html" class="btn btn-primary btn-lg" style="width: 100%; box-sizing: border-box;">Save</a>
+    <span style="flex: 1;"></span>
+    <a href="workouts-session-live.dc.html" class="m-icon" aria-label="Correct a mistake: reopen the session">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>
+    </a>
   </div>
+
+  <div class="m-head">
+    <span class="m-sub">Fri 27 Nov</span>
+    <h1 class="m-title">Pull day</h1>
+  </div>
+
+  <main class="m-main" style="gap: 14px; padding-bottom: 24px;">
+    <div class="m-card" style="padding: 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center;">
+      <div style="position: relative; width: 88px; height: 88px;">
+        <svg width="88" height="88" viewBox="0 0 84 84" role="img" aria-label="12 of 15 sets done">
+          <circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"></circle>
+          <circle cx="42" cy="42" r="36" fill="none" stroke="var(--success)" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="45" transform="rotate(-90 42 42)"></circle>
+        </svg>
+        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+          <span class="stat-v" style="font-size: 18px;">12/15</span>
+          <span class="m-sub" style="font-size: 11px;">sets</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div><p class="stat-v">1 h 04</p><p class="m-sub">duration</p></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; gap: 3px;" role="img" aria-label="Feeling 8 out of 10">
+            <span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg is-on"></span><span class="seg"></span><span class="seg"></span>
+          </div>
+          <p class="m-sub">feeling 8</p>
+        </div>
+      </div>
+    </div>
+
+    <p style="padding: 0 8px; font-size: 15px; line-height: 1.5; color: var(--ink-soft);">“Grip gave up on the last curls, skipped them.”</p>
+
+    <div class="m-card">
+      <sc-for list="{{results}}" as="r" hint-placeholder-count="4">
+        <div class="ex">
+          <div style="min-width: 0;">
+            <h3 class="{{r.nameCls}}">{{r.name}}</h3>
+            <p class="m-sub">{{r.sub}}</p>
+            <sc-if value="{{r.hasNote}}" hint-placeholder-val="{{false}}"><p style="margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-soft);">{{r.note}}</p></sc-if>
+          </div>
+          <div class="bars" role="img" aria-label="{{r.label}}">
+            <span class="band" style="{{r.bandStyle}}"></span>
+            <sc-for list="{{r.sets}}" as="v" hint-placeholder-count="4"><span class="{{v.cls}}" style="{{v.style}}"></span></sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div class="m-sub" style="display: flex; gap: 16px; justify-content: center;">
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 8px; border-radius: 3px; background: var(--success-soft);"></span>target</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 8px; height: 8px; border-radius: 9999px; background: var(--warning);"></span>below</span>
+    </div>
+  </main>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-constructor(props) {
-super(props);
-this.state = { feeling: 8 };
-}
 renderVals() {
-const f = this.state.feeling;
-const scale = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({
-n,
-on: n === f ? 'true' : 'false',
-cls: n === f ? 'feel is-on' : 'feel',
-pick: () => this.setState({ feeling: n })
-}));
-return { feeling: f, scale };
+// done: reps per set; null = set never ticked
+const data = [
+{ name: 'Pull-up', lo: 6, hi: 10, kg: 'BW', done: [10, 9, 7, 6], note: 'Add 5 kg next time.' },
+{ name: 'Barbell row', lo: 8, hi: 10, kg: '60 kg', done: [10, 10, 9, 8], note: '' },
+{ name: 'Face pull', lo: 12, hi: 15, kg: '20 kg', done: [15, 14, 11], note: '' },
+{ name: 'Biceps curl', lo: 10, hi: 12, kg: '12.5 kg', done: [12, null, null, null], note: '', skipped: true }
+];
+const H = 44;
+const results = data.map((e) => {
+const scale = (v) => Math.round((Math.min(v, e.hi * 1.25) / (e.hi * 1.25)) * H);
+const bottom = scale(e.lo);
+const top = scale(e.hi);
+return {
+name: e.name,
+nameCls: 'm-name',
+sub: (e.skipped ? 'Skipped · ' : '') + e.lo + '–' + e.hi + ' reps · ' + e.kg,
+note: e.note,
+hasNote: e.note !== '',
+label: e.name + ': ' + e.done.map((r) => (r === null ? 'not done' : r)).join(', ') + ' reps, target ' + e.lo + ' to ' + e.hi,
+bandStyle: 'bottom: ' + bottom + 'px; height: ' + (top - bottom) + 'px;',
+sets: e.done.map((r) => ({
+cls: r === null ? 'bar is-missed' : r < e.lo ? 'bar is-under' : 'bar',
+style: r === null ? '' : 'height: ' + scale(r) + 'px;'
+}))
+};
+});
+return { results };
 }
 }
 </script>
