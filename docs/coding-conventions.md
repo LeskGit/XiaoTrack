@@ -48,6 +48,9 @@ Choix arbitrés une fois pour toutes. Si l'un d'entre eux change, tout le doc bo
 | Hook | `useXxx.ts` (camelCase, préfixe `use`) | `useDebounce.ts` |
 | Utilitaire pur | `camelCase.ts` | `formatDate.ts` |
 | Types co-localisés | `xxx.types.ts` (camelCase + suffixe) | `icons.types.ts` |
+| Appels API d'un domaine | `xxx.api.ts`, un par controller Nest | `sessionSets.api.ts` |
+| Hooks Query d'un domaine | `xxx.queries.ts`, un par controller Nest (plusieurs hooks par fichier) | `sessionSets.queries.ts` |
+| Route d'un domaine | `<domaine>.routes.tsx` | `workouts.routes.tsx` |
 | Barrel | `index.ts` | — |
 | Asset SVG | `kebab-case.svg` | `rising-arrow.svg` |
 | Asset image | `kebab-case.{png,jpg,webp}` | `default-avatar.png` |
@@ -316,17 +319,46 @@ export type { IconProps, IconButtonProps } from "./icons.types";
 
 Pas de logique dans `index.ts`. Que des ré-exports.
 
-### 7.4 Frontière `app/` vs `components/` vs `layout/` vs `pages/`
+### 7.4 Frontière `app/` vs `features/` vs `components/` vs `layout/` vs `shared/`
+
+> **Révisé le 2026-12-03** (`docs/workouts/02-architecture-front.md` §4.1, §5). `pages/` disparaît au profit de `features/`. **La migration du code n'est pas encore faite** : c'est la phase 3 de `docs/workouts/01-plan-v1.md`. Jusque-là, `pages/` et `shared/config/` existent encore.
+
+**La pile.** Chaque niveau n'importe **que les niveaux du dessous** :
+
+```
+app/          →  features/  components/  layout/  shared/
+features/     →  components/  shared/
+layout/       →  components/  shared/
+components/   →  shared/
+shared/       →  rien de l'app
+```
 
 - `app/` : l'**assemblage** de l'application, ce qui relie les pièces entre elles sans rien afficher de métier (ajouté le 2026-11-21).
-  - `app/providers/` : les Providers de contexte globaux, un dossier par contexte (`auth/` : types, contexte privé, Provider, hook `useAuth`, barrel). Un composant qui a besoin de l'utilisateur appelle `useAuth()` puis affine le type (`if (auth.status !== AuthStatus.Authenticated) return null`, après tous les hooks). Un hook dédié (`useCurrentUser`) ne sera créé que si plusieurs composants ont besoin de l'utilisateur sans les actions (décidé le 2026-11-21). Le contexte lui-même n'est pas exporté par le barrel : on y accède par le hook.
-  - `app/routing/` : les gardes de route (`RequireAuth`, route sans `path` qui enveloppe les routes privées).
-  - Le routeur (`shared/config/router.tsx`) relève aussi de l'assemblage et pourra y migrer.
-- `components/` : briques UI réutilisables, sans connaissance du contexte applicatif (`Icon`, `Avatar`, plus tard `Button`, `Input`, etc.).
-- `layout/` : structure de page persistante (header, sidebar, content frame). Connaissent l'app mais pas le métier.
-- `pages/` : écrans complets. Composent du `components/` et du `layout/`. Les pages publiques (`Login`, `Register`) sont déclarées dans `authRoutes` (`shared/config/routes.ts`), hors de `MainLayout` et hors de la garde.
+  - `app/providers/` : les Providers de contexte globaux, un dossier par contexte (`auth/` : types, contexte privé, Provider, hook `useAuth`, barrel ; `query/` : le `QueryClient`). Un composant qui a besoin de l'utilisateur appelle `useAuth()` puis affine le type (`if (auth.status !== AuthStatus.Authenticated) return null`, après tous les hooks). Un hook dédié (`useCurrentUser`) ne sera créé que si plusieurs composants ont besoin de l'utilisateur sans les actions (décidé le 2026-11-21). Le contexte lui-même n'est pas exporté par le barrel : on y accède par le hook.
+  - `app/routing/` : les gardes de route (`RequireAuth`), la liste des routes (`sidebarRoutes`, `authRoutes`) et le routeur. Chaque domaine fournit **sa route complète**, avec ses enfants (`workoutsRoute`).
+- `features/<domaine>/` : **tout le métier d'un domaine** (écrans, composants du domaine, appels API, hooks Query, utilitaires, libellés). Un dossier par domaine, **au pluriel** comme la route : `auth`, `dashboard`, `workouts`, `nutrition`, `habits`, `notes`, `planning`.
+  - **Un feature n'importe jamais les fichiers internes d'un autre feature.** Il peut importer son **barrel public** (`index.ts`) : c'est l'exception qui permet au Dashboard d'afficher des widgets d'autres domaines. Chaque feature choisit donc ce qu'il expose, et n'expose que le strict nécessaire (sa route, plus tard ses widgets).
+  - Structure interne, par sorte de fichier :
+    ```
+    features/<domaine>/
+      index.ts                barrel public
+      <domaine>.routes.tsx    la route du domaine et ses enfants
+      <domaine>.labels.ts     libellés tirés des valeurs métier
+      api/                    un fichier par controller Nest : xxx.api.ts
+      queries/                queryKeys.ts + un xxx.queries.ts par controller
+      utils/                  fonctions pures + tests
+      components/             composants du domaine partagés entre plusieurs écrans
+      screens/                un dossier par écran, avec les composants propres à cet écran
+    ```
+- `components/` : briques UI **génériques**, sans aucune connaissance d'un domaine (`Icon`, `Avatar`, `ConfirmDialog`, `NumberStepper`, `Toast`, le moteur `widgets/`…). Elles ne reçoivent que des props neutres (`value`, `onChange`, `min`…), jamais une notion métier.
+- `layout/` : le cadre persistant (header, barre latérale, zone de contenu). Il connaît l'app, mais pas le métier.
+- `shared/` : voir §7.5.
 
-Si un composant est utilisé par plusieurs pages → il monte dans `components/`. Si un composant n'est jamais utilisé qu'une fois → il reste dans le dossier de la page qui l'utilise.
+**Où ranger un composant :**
+- **Générique par nature** (il ne sait rien du sport, de la nutrition…) : dans `components/`, **dès sa création**, même s'il ne sert qu'une fois.
+- **Métier** : dans `features/<domaine>/screens/<écran>/`, à côté de l'écran qui l'utilise. Il monte dans `features/<domaine>/components/` quand un **deuxième écran du domaine** en a besoin.
+
+Les écrans publics (`Login`, `Register`) sont déclarés dans `authRoutes`, hors de `MainLayout` et hors de la garde.
 
 ### 7.5 `shared/`
 
@@ -334,8 +366,8 @@ Réservé aux choses **transversales sans dépendance UI** : types utilitaires, 
 
 | Dossier | Contenu |
 |---|---|
-| `shared/api/` | Client HTTP (`request`, `ApiError`, `NetworkError`) et un fichier par ressource (`auth.api.ts` + `auth.types.ts`). Les types y décrivent **ce que le serveur envoie**. |
-| `shared/config/` | Routes et routeur. |
+| `shared/api/` | Client HTTP (`request`, `ApiError`, `NetworkError`). Les appels d'un domaine vivent dans son feature (`features/<domaine>/api/`), et leurs types dans `packages/contracts` (décidé le 2026-12-03 ; d'ici la migration, `auth.api.ts` et `auth.types.ts` sont encore ici). |
+| `shared/config/` | Routes et routeur, **jusqu'à la migration** : ils partent dans `app/routing/`, et leurs types (`RouteConfig`, `DisplayMode`) dans `shared/types/` (§7.4). |
 | `shared/errors/` | Classement et catalogue des messages d'erreur (voir §7.6). |
 | `shared/labels/` | Libellés d'interface tirés de valeurs métier (`roleLabel` : `'ADMIN'` → « Admin »). Une map `as const satisfies Record<X, string>` par valeur métier, pour qu'une valeur sans libellé ne compile pas (ajouté le 2026-11-22). |
 | `shared/styles/` | Maps de classes Tailwind et de tons (`sizeMapTW`, `domainToneMap`). |
@@ -352,7 +384,9 @@ Décidée le 2026-11-22. Tout le vocabulaire d'erreur de l'app vit dans `shared/
 - **Nouvelle situation** = une clé dans `situationErrorMessages` (même vide, `{}`, si les défauts suffisent). Le type `ErrorSituation` en découle : une situation inconnue ne compile pas.
 - **Le message du back n'est pas affiché** : il est technique (regex, noms de champs). Il reste dans l'erreur, donc dans les logs.
 - **Réseau :** `request()` transforme un rejet de `fetch` en `NetworkError`, sauf une requête annulée (`AbortController`), qui passe telle quelle. En dev, une API éteinte derrière le proxy Vite répond 500 (`Server`), pas `Network`.
-- **Pas encore fait :** les toasts (erreurs d'actions sans formulaire) et la déconnexion automatique sur un 401 en cours de session.
+- **Où afficher une erreur d'écriture** (décidé le 2026-12-03) : dans la fenêtre si l'action vient d'une fenêtre (elle reste ouverte) ; en **toast** pour une écriture discrète (compteur, coche, réordonnancement). Les lectures affichent un message avec un bouton Retry.
+- **401 en cours de session** (décidé le 2026-12-03) : réglé une fois dans le `QueryClient`, qui fait passer l'auth en « non connecté » ; `RequireAuth` redirige.
+- **Pas encore fait :** le composant `Toast` et ce branchement du 401 (phase 5 de `docs/workouts/01-plan-v1.md`).
 
 ---
 

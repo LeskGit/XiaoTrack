@@ -35,7 +35,7 @@ An npm workspaces monorepo (`workspaces: ["apps/*"]`):
   - `docs/widgets/04-cadrage-v2.md`: the V2 spec (drag, push right then down, auto compaction). It adds to the V1 spec and replaces the V1 rules listed in its §2.
   - `docs/widgets/05-plan-v2.md`: the V2 build plan (phases 0 to 6), same format as the V1 plan. The layout engine stays home-made (confirmed 2026-10-30).
   - `docs/widgets/prerequis/`: concept primers for building the widget system.
-  - `docs/workouts/`: design docs for the Workouts domain. `00-cadrage-v1.md` is the V1 spec and the source of truth (step 1: free sessions; step 2: programs + templates). `01-plan-v1.md` is the step 1 build plan (phases 0 to 6) the owner follows by hand. `mcd-v1.md` is the data model (Mermaid), updated with the cadrage decisions; `mcd-v1.html` is its visual version, published as an artifact (keep the two in sync).
+  - `docs/workouts/`: design docs for the Workouts domain. `00-cadrage-v1.md` is the V1 spec and the source of truth (step 1: free sessions; step 2: programs + templates). `02-architecture-front.md` is the frontend architecture, decided layer by layer on 2026-12-01..03 (API, data, routes, components, files). `01-plan-v1.md` is the step 1 build plan the owner follows by hand: phases 0 to 2 (DB + API) are done, phases 3 to 11 (migration to `features/`, `packages/contracts`, then the Workouts front) were rewritten on 2026-12-03 from the architecture doc. `mcd-v1.md` is the data model (Mermaid), updated with the cadrage decisions; `mcd-v1.html` is its visual version, published as an artifact (keep the two in sync).
   - `docs/design/`: the design charter (`charte-graphique.md`). Its visual board is `apps/web/planche-charte-v1.html` (served by Vite at `/planche-charte-v1.html` in dev).
   - `docs/design/maquettes/`: front mockups, an export of the Claude Design canvas artifact "XiaoTrack Mockups" (the live source; one canvas page per domain, one artboard per screen). `docs/design/design-system/` is the export of the "XiaoTrack" design system artifact the canvas is built on (generated from `index.css` + the charter). Mockups are made with Claude Design only; a screen is exported here once validated. Links and workflow: `docs/design/maquettes/README.md`.
   - `docs/vol-cookbook/`: an offline cookbook (TS, React, Router, state, widget framework, testing).
@@ -78,6 +78,12 @@ npm run test:e2e                # test/jest-e2e.json
 ```
 
 ## Frontend architecture (`apps/web/src`)
+
+**Decided, not built yet (2026-12-03, `docs/workouts/02-architecture-front.md`).** The sections below describe the code as it is today. The target:
+- `pages/` goes away. All business code moves to `features/<domain>/` (plural: `auth`, `dashboard`, `workouts`…), organised by file kind (`api/`, `queries/`, `utils/`, `components/`, `screens/`). Generic UI stays in `components/`. Import stack: `app` → `features` → `components` → `shared`; a feature imports another feature only through its public `index.ts`. Routes and router move from `shared/config/` to `app/routing/`; each feature exports its full route (`workoutsRoute`), and `RouteConfig` gains `children`. Rules in `docs/coding-conventions.md` §7.4.
+- Types shared by api and web live in `packages/contracts` (`@xiaotrack/contracts`, a workspace read as `.ts` with no build step). The API uses `import type` only from it.
+- Server data goes through TanStack Query (`staleTime` 30 s, no retry on 4xx, invalidate-and-refetch after every write, query keys in `queries/queryKeys.ts`).
+- Order of work: plan phase 3 (migration, no feature change), phase 4 (contracts), then phases 5 to 11 (Workouts front). Until phase 3 lands, follow the current structure below.
 
 **Routing is config-driven.** `shared/config/routes.ts` exports `sidebarRoutes`, a list of `RouteConfig` objects (`id`, `path`, `Component`, `handle: { icon, title, displayMode }`) declared `as const satisfies ReadonlyArray<RouteConfig>`. The same array feeds two consumers:
 - `shared/config/router.tsx` (`createBrowserRouter`): `/` renders `MainLayout`, the index route redirects to `/dashboard`, and the sidebar routes become children.

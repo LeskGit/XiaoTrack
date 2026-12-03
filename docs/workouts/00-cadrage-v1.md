@@ -2,7 +2,7 @@
 
 > **Statut** : cadrage validé le 2026-11-22, **révisé le 2026-11-27** (V1 révisée : titre de séance, notes de séance en V1, repos, favoris et archivage, séance terminée figée avec réouverture). **Ce document fait foi** pour le périmètre du domaine Workouts.
 > **Modèle de données** : `mcd-v1.md` (mis à jour le même jour). Le §9 liste la migration qui fait passer `schema.prisma` à ce cadrage.
-> **Plan de construction** : `01-plan-v1.md` date d'avant la révision ; à recaler sur ce document avant de coder la phase 2.
+> **Plan de construction** : `01-plan-v1.md`, phases 3 à 11 recalées le 2026-12-03. **Architecture du front** : `02-architecture-front.md`.
 
 ---
 
@@ -323,7 +323,7 @@ Extrait du MCD (détail dans `mcd-v1.md`) :
 | Abandon | Suppression d'une séance non terminée |
 | API | Ressources fines (une série cochée = un `PATCH`) |
 | Modules Nest | `exercises` et `workout-sessions` |
-| Données côté front | TanStack Query, après un premier écran fait à la main |
+| Données côté front | TanStack Query dès le départ ; l'étape à la main est abandonnée le 2026-12-03 (`02-architecture-front.md` §2.1) |
 
 ### 7.3 Décisions de la phase 1 (API Exercises)
 
