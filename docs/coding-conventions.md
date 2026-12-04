@@ -50,7 +50,8 @@ Choix arbitrés une fois pour toutes. Si l'un d'entre eux change, tout le doc bo
 | Types co-localisés | `xxx.types.ts` (camelCase + suffixe) | `icons.types.ts` |
 | Appels API d'un domaine | `xxx.api.ts`, un par controller Nest | `sessionSets.api.ts` |
 | Hooks Query d'un domaine | `xxx.queries.ts`, un par controller Nest (plusieurs hooks par fichier) | `sessionSets.queries.ts` |
-| Route d'un domaine | `<domaine>.routes.tsx` | `workouts.routes.tsx` |
+| Route d'un domaine | `<domaine>.routes.ts` | `workouts.routes.ts` |
+| Libellés d'un domaine | `<domaine>.labels.ts` : une map `as const satisfies Record<X, string>` par valeur métier (une valeur sans libellé ne compile pas) | `auth.labels.ts` (`roleLabel`) |
 | Barrel | `index.ts` | — |
 | Asset SVG | `kebab-case.svg` | `rising-arrow.svg` |
 | Asset image | `kebab-case.{png,jpg,webp}` | `default-avatar.png` |
@@ -321,37 +322,41 @@ Pas de logique dans `index.ts`. Que des ré-exports.
 
 ### 7.4 Frontière `app/` vs `features/` vs `components/` vs `layout/` vs `shared/`
 
-> **Révisé le 2026-12-03** (`docs/workouts/02-architecture-front.md` §4.1, §5). `pages/` disparaît au profit de `features/`. **La migration du code n'est pas encore faite** : c'est la phase 3 de `docs/workouts/01-plan-v1.md`. Jusque-là, `pages/` et `shared/config/` existent encore.
+> **Révisé le 2026-12-03** (`docs/workouts/02-architecture-front.md` §4.1, §5), **migré le 2026-12-04** (phase 3 de `docs/workouts/01-plan-v1.md`). `pages/`, `shared/config/`, `shared/labels/` et `app/providers/auth/` n'existent plus. Le 2026-12-04, `layout/` est passé **au-dessus** des features : le cadre affiche l'utilisateur, il dépend donc de `features/auth`.
 
 **La pile.** Chaque niveau n'importe **que les niveaux du dessous** :
 
 ```
-app/          →  features/  components/  layout/  shared/
-features/     →  components/  shared/
-layout/       →  components/  shared/
+app/          →  layout/  features/  components/  shared/
+layout/       →  features/ (barrels publics)  components/  shared/
+features/     →  components/  shared/   (+ barrel public d'un autre feature)
 components/   →  shared/
 shared/       →  rien de l'app
 ```
 
 - `app/` : l'**assemblage** de l'application, ce qui relie les pièces entre elles sans rien afficher de métier (ajouté le 2026-11-21).
-  - `app/providers/` : les Providers de contexte globaux, un dossier par contexte (`auth/` : types, contexte privé, Provider, hook `useAuth`, barrel ; `query/` : le `QueryClient`). Un composant qui a besoin de l'utilisateur appelle `useAuth()` puis affine le type (`if (auth.status !== AuthStatus.Authenticated) return null`, après tous les hooks). Un hook dédié (`useCurrentUser`) ne sera créé que si plusieurs composants ont besoin de l'utilisateur sans les actions (décidé le 2026-11-21). Le contexte lui-même n'est pas exporté par le barrel : on y accède par le hook.
-  - `app/routing/` : les gardes de route (`RequireAuth`), la liste des routes (`sidebarRoutes`, `authRoutes`) et le routeur. Chaque domaine fournit **sa route complète**, avec ses enfants (`workoutsRoute`).
+  - `app/providers/` : les Providers **techniques**, sans métier (à venir : `query/`, le `QueryClient`). Un Provider de domaine vit dans son feature (`AuthProvider` dans `features/auth`) et `main.tsx` le monte depuis le barrel.
+  - `app/routing/` : la garde (`RequireAuth`), la liste des routes (`sidebarRoutes`, `authRoutes`) et le routeur. Chaque domaine fournit **sa route complète**, avec ses enfants (`workoutsRoute`). Le cadre reçoit la liste en props (`<MainLayout sidebarRoutes={…} />`) : `layout/` n'importe jamais `app/`.
+- **L'auth** (`features/auth`) : contexte, `AuthProvider`, `useAuth`, API, types, `roleLabel`, écrans Login et Register. Un composant qui a besoin de l'utilisateur appelle `useAuth()` puis affine le type (`if (auth.status !== AuthStatus.Authenticated) return null`, après tous les hooks). Un hook dédié (`useCurrentUser`) ne sera créé que si plusieurs composants ont besoin de l'utilisateur sans les actions (décidé le 2026-11-21). Le contexte lui-même n'est pas exporté par le barrel : on y accède par le hook.
 - `features/<domaine>/` : **tout le métier d'un domaine** (écrans, composants du domaine, appels API, hooks Query, utilitaires, libellés). Un dossier par domaine, **au pluriel** comme la route : `auth`, `dashboard`, `workouts`, `nutrition`, `habits`, `notes`, `planning`.
   - **Un feature n'importe jamais les fichiers internes d'un autre feature.** Il peut importer son **barrel public** (`index.ts`) : c'est l'exception qui permet au Dashboard d'afficher des widgets d'autres domaines. Chaque feature choisit donc ce qu'il expose, et n'expose que le strict nécessaire (sa route, plus tard ses widgets).
   - Structure interne, par sorte de fichier :
     ```
     features/<domaine>/
       index.ts                barrel public
-      <domaine>.routes.tsx    la route du domaine et ses enfants
+      <domaine>.routes.ts     la route du domaine et ses enfants (.ts : pas de JSX, et react-refresh
+                              n'accepte que des composants dans un .tsx)
       <domaine>.labels.ts     libellés tirés des valeurs métier
       api/                    un fichier par controller Nest : xxx.api.ts
       queries/                queryKeys.ts + un xxx.queries.ts par controller
+      context/                le contexte React du domaine, s'il en a un (auth)
       utils/                  fonctions pures + tests
       components/             composants du domaine partagés entre plusieurs écrans
-      screens/                un dossier par écran, avec les composants propres à cet écran
+      screens/                un fichier par écran, ou un dossier quand l'écran a ses propres composants
     ```
+  - Dans un feature, les imports internes sont **relatifs** et ne passent **jamais** par son propre barrel (sinon : import circulaire barrel → routes → écran → barrel).
 - `components/` : briques UI **génériques**, sans aucune connaissance d'un domaine (`Icon`, `Avatar`, `ConfirmDialog`, `NumberStepper`, `Toast`, le moteur `widgets/`…). Elles ne reçoivent que des props neutres (`value`, `onChange`, `min`…), jamais une notion métier.
-- `layout/` : le cadre persistant (header, barre latérale, zone de contenu). Il connaît l'app, mais pas le métier.
+- `layout/` : le cadre persistant (header, barre latérale, zone de contenu). Il assemble les domaines dont il a besoin (l'utilisateur connecté, via `features/auth`) par leurs barrels publics, et reçoit la navigation en props.
 - `shared/` : voir §7.5.
 
 **Où ranger un composant :**
@@ -366,12 +371,10 @@ Réservé aux choses **transversales sans dépendance UI** : types utilitaires, 
 
 | Dossier | Contenu |
 |---|---|
-| `shared/api/` | Client HTTP (`request`, `ApiError`, `NetworkError`). Les appels d'un domaine vivent dans son feature (`features/<domaine>/api/`), et leurs types dans `packages/contracts` (décidé le 2026-12-03 ; d'ici la migration, `auth.api.ts` et `auth.types.ts` sont encore ici). |
-| `shared/config/` | Routes et routeur, **jusqu'à la migration** : ils partent dans `app/routing/`, et leurs types (`RouteConfig`, `DisplayMode`) dans `shared/types/` (§7.4). |
+| `shared/api/` | Client HTTP (`request`, `ApiError`, `NetworkError`) seulement. Les appels d'un domaine vivent dans son feature (`features/<domaine>/api/`), et leurs types dans `packages/contracts` (à partir de la phase 4 ; ceux de l'auth sont encore dans `features/auth/api/auth.types.ts`). |
 | `shared/errors/` | Classement et catalogue des messages d'erreur (voir §7.6). |
-| `shared/labels/` | Libellés d'interface tirés de valeurs métier (`roleLabel` : `'ADMIN'` → « Admin »). Une map `as const satisfies Record<X, string>` par valeur métier, pour qu'une valeur sans libellé ne compile pas (ajouté le 2026-11-22). |
 | `shared/styles/` | Maps de classes Tailwind et de tons (`sizeMapTW`, `domainToneMap`). |
-| `shared/types/` | Types et « enums » transversaux (`MainDomain`, `AuthDomain`...). |
+| `shared/types/` | Types et « enums » transversaux (`MainDomain`, `AuthDomain`, `RouteConfig`, `DisplayMode`...). |
 | `shared/utils/` | Helpers purs (`prefersReducedMotion`...). |
 
 ### 7.6 Gestion des erreurs

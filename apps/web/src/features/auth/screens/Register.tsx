@@ -1,45 +1,44 @@
 import { useState, type SubmitEvent } from 'react';
 import { Link, Navigate, useLocation, type Location } from 'react-router';
-import { AuthStatus, useAuth } from '@/app/providers/auth';
+import { AuthStatus } from '../context/authContext.types';
+import { useAuth } from '../context/useAuth';
 import { getErrorMessage } from '@/shared/errors';
 import { AuthDomain, MainDomain } from '@/shared/types';
 
-/** What `RequireAuth` puts in `location.state` when it sends us here. Absent if /login was opened directly. */
+/** Same state as the login page: set by `RequireAuth`, forwarded by the link between the two pages. */
 type AuthLocationState = { from?: Location } | null;
 
-export default function Login() {
-    const { status, login } = useAuth();
+export default function Register() {
+    const { status, register } = useAuth();
     const location = useLocation();
 
+    const [displayName, setDisplayName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    // The page RequireAuth bounced us from, or the dashboard
     const from = (location.state as AuthLocationState)?.from?.pathname ?? `/${MainDomain.DomainDashboard}`;
 
-    // Session check still running: render nothing rather than a form that may vanish
     if (status === AuthStatus.Checking) {
         return null;
     }
 
-    // Already logged in, or just logged in by the form below: leave the page (decision C)
+    // Already logged in, or just registered (register logs in right after, decision D): leave the page
     if (status === AuthStatus.Authenticated) {
         return <Navigate to={from} replace />;
     }
 
     const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
-        event.preventDefault(); // no page reload: we send the request ourselves
+        event.preventDefault();
         setErrorMessage(null);
         setIsSubmitting(true);
 
         try {
-            await login({ email, password });
-            // Success: the context switches to 'authenticated', this page re-renders and the check above redirects
+            await register({ displayName, email, password });
         } catch (error) {
             // Wording comes from the central catalog (shared/errors/errorMessages.ts)
-            setErrorMessage(getErrorMessage(error, 'login'));
+            setErrorMessage(getErrorMessage(error, 'register'));
             setIsSubmitting(false);
         }
     };
@@ -51,8 +50,8 @@ export default function Login() {
                 className="flex w-full max-w-sm flex-col gap-5 rounded-lg border border-line bg-surface p-6 shadow-card"
             >
                 <div className="flex flex-col gap-1">
-                    <h1 className="text-heading font-semibold text-ink">Log in</h1>
-                    <p className="text-label text-ink-muted">Welcome back to XiaoTrack</p>
+                    <h1 className="text-heading font-semibold text-ink">Create an account</h1>
+                    <p className="text-label text-ink-muted">Start tracking with XiaoTrack</p>
                 </div>
 
                 {errorMessage !== null && (
@@ -60,6 +59,23 @@ export default function Login() {
                         {errorMessage}
                     </p>
                 )}
+
+                <label className="flex flex-col gap-1.5">
+                    <span className="text-label font-medium text-ink-soft">Display name</span>
+                    {/* Same rule as RegisterDto. `pattern` is compiled with the `v` flag: the "-" must be escaped */}
+                    <input
+                        type="text"
+                        name="displayName"
+                        autoComplete="nickname"
+                        required
+                        maxLength={20}
+                        pattern="[\p{L}\p{N}_\-]+"
+                        title="Letters, digits, - or _ only"
+                        value={displayName}
+                        onChange={(event) => setDisplayName(event.target.value)}
+                        className="field"
+                    />
+                </label>
 
                 <label className="flex flex-col gap-1.5">
                     <span className="text-label font-medium text-ink-soft">Email</span>
@@ -79,24 +95,26 @@ export default function Login() {
                     <input
                         type="password"
                         name="password"
-                        autoComplete="current-password"
+                        autoComplete="new-password"
                         required
+                        minLength={8}
                         maxLength={128}
+                        aria-describedby="password-hint"
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
                         className="field"
                     />
+                    <span id="password-hint" className="text-caption text-ink-muted">At least 8 characters</span>
                 </label>
 
                 <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting}>
-                    {isSubmitting ? 'Logging in…' : 'Log in'}
+                    {isSubmitting ? 'Creating your account…' : 'Create account'}
                 </button>
 
                 <p className="text-center text-label text-ink-muted">
-                    No account yet?{' '}
-                    {/* Forward the state: `from` survives a detour through the register page */}
-                    <Link to={`/${AuthDomain.DomainRegister}`} state={location.state} className="font-medium text-accent hover:underline">
-                        Create one
+                    Already have an account?{' '}
+                    <Link to={`/${AuthDomain.DomainLogin}`} state={location.state} className="font-medium text-accent hover:underline">
+                        Log in
                     </Link>
                 </p>
             </form>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { authApi, type Credentials, type RegisterPayload } from '@/shared/api';
+import { authApi } from '../api/auth.api';
+import type { Credentials, RegisterPayload } from '../api/auth.types';
 import { ErrorKind, reportError, toErrorKind } from '@/shared/errors';
 import { AuthContext } from './authContext';
 import { AuthStatus, type AuthContextValue, type AuthState } from './authContext.types';

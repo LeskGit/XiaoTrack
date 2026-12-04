@@ -1,5 +1,5 @@
 import type { Credentials, CurrentUser, RegisterPayload } from './auth.types';
-import { HttpMethod, request } from './http';
+import { HttpMethod, request } from '@/shared/api';
 
 /** Auth endpoints. The JWT never shows up here: it lives in an httpOnly cookie handled by the browser. */
 export const authApi = {

@@ -1,4 +1,4 @@
-import type { Credentials, CurrentUser, RegisterPayload } from "@/shared/api";
+import type { Credentials, CurrentUser, RegisterPayload } from "../api/auth.types";
 
 /** All possible status of authentication */
 export const AuthStatus = {

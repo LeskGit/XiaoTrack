@@ -4,8 +4,8 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import './assets/css/index.css'
 import { RouterProvider } from 'react-router-dom'
-import { router } from './shared/config/router'
-import { AuthProvider } from '@/app/providers/auth'
+import { router } from '@/app/routing/router'
+import { AuthProvider } from '@/features/auth'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

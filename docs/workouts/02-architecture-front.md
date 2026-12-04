@@ -13,14 +13,16 @@
 Chaque niveau n'importe **que les niveaux du dessous**.
 
 ```
-app/                  assemblage : providers (auth, query), routing (routes + routeur)
+app/                  assemblage : providers techniques (query), routing (garde, routes, routeur)
+layout/               le cadre de l'app (header, barre latérale) : il affiche l'utilisateur, donc au-dessus des features
 features/<domaine>/   le métier, un dossier par domaine : auth, dashboard, workouts, nutrition…
 components/           UI générique, sans domaine : NumberStepper, Toast, widgets…
-layout/               le cadre de l'app (header, barre latérale)
 shared/               transverse sans UI : request(), erreurs, types, utilitaires
 
 packages/contracts/   types partagés entre l'API et le web (hors de apps/web)
 ```
+
+`layout/` est passé au-dessus de `features/` le 2026-12-04, pendant la migration (§4.1 bis).
 
 ### Le trajet d'une donnée
 
@@ -101,6 +103,7 @@ Conséquence technique de 3.4 : `MainHeader` lit aujourd'hui le titre de la **de
 | # | Décision | Pourquoi |
 |---|---|---|
 | 4.1 | Le **générique** va dans `components/` dès sa création ; le **métier** va dans `features/<domaine>/` (au pluriel). Tous les domaines migrent, `pages/` disparaît. Un feature n'importe que le **barrel public** d'un autre feature (exception utile au Dashboard). La migration est une **étape séparée, avant Workouts** | Un composant générique rangé hors du domaine reste sans notion métier. Un seul endroit pour le métier. La migration à part garde le diff de Workouts propre |
+| 4.1 bis | (2026-12-04) **`layout/` au-dessus des features** ; **toute l'auth dans `features/auth`** (contexte, `AuthProvider`, `useAuth`, API, types, `roleLabel`, Login, Register) ; la barre latérale reçoit les routes **en props** depuis `app/routing` | Le cadre et l'écran de connexion importaient vers le haut (`useAuth` dans `app/providers`, `sidebarRoutes` dans `app/routing`). Cette solution rend la pile vraie sans exception ; écarté : une exception « services globaux » pour `app/` |
 | 4.2 | Écran de séance : **trois vues indépendantes**, qui ne partagent que de petites pièces | Les trois maquettes se ressemblent très peu (accordéon, cartes compactes et panneau, résultats). Une liste commune « habillée » factoriserait des ressemblances de surface |
 | 4.3 | Champs d'une série : **`SetTargetFields`** et **`SetActualFields`**, chacun avec un `switch (measureType)` et `assertNever` | Un fichier par contexte, un `switch` court, comme le dit le cadrage §3.1 |
 | 4.4 | Formulaires en **état contrôlé** ; validation HTML minimale (`required`, `maxLength`…) ; le serveur reste juge | Valeurs typées tout de suite. La jauge de ressenti s'intègre naturellement. La mutation fournit déjà `isPending` et `error` |
@@ -154,7 +157,7 @@ SessionScreen                      lit la séance (useSession), aiguille selon l
 |---|---|---|
 | 5.1 | Un feature est rangé **par sorte de fichier** : `api/`, `queries/`, `utils/`, `components/`, `screens/` | On sait où chercher selon la nature du fichier. Les données (api, queries) servent à plusieurs écrans, donc elles ne suivent pas les écrans |
 | 5.2 | **Un fichier par controller Nest**, des deux côtés (`sessionSets.api.ts`, `sessionSets.queries.ts`) ; clés dans `queryKeys.ts` | Un bug sur une route se retrouve des deux côtés par le même nom. Une faute de frappe dans une clé serait un bug silencieux |
-| 5.3 | Le barrel public n'expose que **le strict nécessaire** (`workoutsRoute`). La config des routes migre de `shared/config/` vers **`app/routing/`** | La frontière reste nette. `shared/` est en bas de la pile : il ne peut pas importer les features (il importe déjà `pages/` aujourd'hui, ce qui était une entorse) |
+| 5.3 | Le barrel public n'expose que **le strict nécessaire** (`workoutsRoute`). La config des routes migre de `shared/config/` vers **`app/routing/`** | La frontière reste nette. `shared/` est en bas de la pile : il ne peut pas importer les features (il importait `pages/` avant la migration, ce qui était une entorse) |
 | 5.4 | `contracts` : **un dossier par domaine** ; lu **directement en `.ts`, sans build** ; l'API n'en importe **que des types** ; un **garde-fou** vérifie que ses enums restent identiques à ceux de Prisma | Même découpage que `features/`. Aucune étape de build à oublier. Un `import` de valeur casserait Nest à l'exécution, alors que le build passerait |
 
 ### `features/workouts`
@@ -162,8 +165,8 @@ SessionScreen                      lit la séance (useSession), aiguille selon l
 ```
 features/workouts/
   index.ts                     barrel public : export { workoutsRoute }
-  workouts.routes.tsx          WorkoutsLayout + 3 sous-routes
-  workouts.labels.ts           SessionStatus → "Planned"… (motif de shared/labels)
+  workouts.routes.ts           WorkoutsLayout + 3 sous-routes
+  workouts.labels.ts           SessionStatus → "Planned"… (même motif que roleLabel)
   api/
     exercises.api.ts           exercisesApi.list / create / update / setPreferences
     sessions.api.ts            sessionsApi.list / get / create / update / remove / start / finish / reopen

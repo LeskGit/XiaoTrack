@@ -1,8 +1,8 @@
 import CategorySidebar from "./CategorySidebar"
-import { sidebarRoutes } from "@/shared/config/routes"
 import { domainToneMap } from "@/shared/styles"
+import type { MainSidebarProps } from "../layout.types"
 
-export default function MainSidebar() {
+export default function MainSidebar({ routes }: MainSidebarProps) {
 
     return (
         // Plain panel, continuing the brand block above it
@@ -12,7 +12,7 @@ export default function MainSidebar() {
             </p>
             <nav aria-label="Main">
                 <ul className="flex flex-col gap-1">
-                    {sidebarRoutes.map((category) => (
+                    {routes.map((category) => (
                         <li key={category.id}>
                             <CategorySidebar
                                 icon={category.handle.icon}

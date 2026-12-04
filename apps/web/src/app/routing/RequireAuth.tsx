@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { AuthStatus, useAuth } from '@/app/providers/auth';
+import { AuthStatus, useAuth } from '@/features/auth';
 import { AuthDomain } from '@/shared/types';
 
 /** Pathless route: guards every child route. Waits for the session check, then lets through or sends to /login. */

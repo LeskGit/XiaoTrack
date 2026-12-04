@@ -5,8 +5,7 @@ import { Avatar } from "@/components/avatar"
 import DefaultAvatar from "@/assets/img/avatar/dog.png"
 import Bell from '@/assets/icons/bell.svg?react'
 import Menu from '@/assets/icons/menu.svg?react'
-import { AuthStatus, useAuth } from "@/app/providers/auth";
-import { roleLabel } from "@/shared/labels";
+import { AuthStatus, roleLabel, useAuth } from "@/features/auth";
 import { reportError } from "@/shared/errors";
 import "./header.css";
 
@@ -22,7 +21,7 @@ const avatarClasses = "h-8 w-8 overflow-hidden rounded-full ring-1 ring-line [&>
 export default function MainHeader() {
     // Every hook first: none may sit after the conditional return below (rules of hooks)
     const auth = useAuth();
-    const routeData = useMatches().at(-1);
+    const matches = useMatches();
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     // Never true under RequireAuth, but it narrows `auth` so that `auth.user` exists
@@ -30,7 +29,10 @@ export default function MainHeader() {
 
     const { email, displayName, role } = auth.user;
     const { logout } = auth;
-    const title = (routeData?.handle as { title?: string })?.title;
+    // The deepest route that has a title: nested screens (e.g. a workout session) have none of their own
+    const title = matches
+        .map((match) => (match.handle as { title?: string } | undefined)?.title)
+        .findLast((value) => value !== undefined);
     const date = new Date();
 
     const handleLogout = async () => {

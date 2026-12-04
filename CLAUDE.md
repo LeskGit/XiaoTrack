@@ -79,17 +79,23 @@ npm run test:e2e                # test/jest-e2e.json
 
 ## Frontend architecture (`apps/web/src`)
 
-**Decided, not built yet (2026-12-03, `docs/workouts/02-architecture-front.md`).** The sections below describe the code as it is today. The target:
-- `pages/` goes away. All business code moves to `features/<domain>/` (plural: `auth`, `dashboard`, `workouts`…), organised by file kind (`api/`, `queries/`, `utils/`, `components/`, `screens/`). Generic UI stays in `components/`. Import stack: `app` → `features` → `components` → `shared`; a feature imports another feature only through its public `index.ts`. Routes and router move from `shared/config/` to `app/routing/`; each feature exports its full route (`workoutsRoute`), and `RouteConfig` gains `children`. Rules in `docs/coding-conventions.md` §7.4.
-- Types shared by api and web live in `packages/contracts` (`@xiaotrack/contracts`, a workspace read as `.ts` with no build step). The API uses `import type` only from it.
-- Server data goes through TanStack Query (`staleTime` 30 s, no retry on 4xx, invalidate-and-refetch after every write, query keys in `queries/queryKeys.ts`).
-- Order of work: plan phase 3 (migration, no feature change), phase 4 (contracts), then phases 5 to 11 (Workouts front). Until phase 3 lands, follow the current structure below.
+The frontend architecture is `docs/workouts/02-architecture-front.md` (decided 2026-12-01..04); folder rules are in `docs/coding-conventions.md` §7.4.
 
-**Routing is config-driven.** `shared/config/routes.ts` exports `sidebarRoutes`, a list of `RouteConfig` objects (`id`, `path`, `Component`, `handle: { icon, title, displayMode }`) declared `as const satisfies ReadonlyArray<RouteConfig>`. The same array feeds two consumers:
-- `shared/config/router.tsx` (`createBrowserRouter`): `/` renders `MainLayout`, the index route redirects to `/dashboard`, and the sidebar routes become children.
-- `layout/Sidebar/MainSidebar.tsx`: renders one nav entry per route from `handle`.
+**Layers (migrated 2026-12-04).** Each layer imports only the layers below it:
+- `app/`: assembly only. `app/routing/` holds the guard (`RequireAuth`), the route lists (`routes.ts`) and the router (`router.tsx`). `app/providers/` is for technical providers (TanStack Query, coming in phase 5).
+- `layout/`: the shell. It sits above the features because it shows the logged-in user (it imports `features/auth` through its barrel). It never imports `app/`: `MainLayout` receives `sidebarRoutes` as a prop.
+- `features/<domain>/` (plural: `auth`, `dashboard`, `workouts`, `nutrition`, `habits`, `notes`, `planning`): all business code, by file kind (`api/`, `queries/`, `context/`, `utils/`, `components/`, `screens/`, plus `<domain>.routes.ts`, `<domain>.labels.ts`, `index.ts`). A feature imports another feature only through its public `index.ts`; inside a feature, imports are relative and never go through its own barrel (circular import). `features/auth` owns the whole auth: context, `AuthProvider`, `useAuth`, `authApi`, types, `roleLabel`, Login and Register.
+- `components/`: generic UI with no domain knowledge (including the `widgets/` engine).
+- `shared/`: no UI, imports nothing from the app. `shared/api` is only `request` / `ApiError` / `NetworkError`.
 
-Adding a page means adding a `pages/X.tsx`, exporting it from `pages/index.ts`, adding a `MainDomain` value, and adding a `sidebarRoutes` entry. Paths come from `MainDomain` in `shared/types/domain.types.ts`.
+**Still to come** (plan phases 4 to 11): types shared by api and web in `packages/contracts` (`@xiaotrack/contracts`, read as `.ts` with no build step, `import type` only on the API side); server data through TanStack Query (`staleTime` 30 s, no retry on 4xx, invalidate-and-refetch after every write, query keys in `queries/queryKeys.ts`); then the Workouts screens.
+
+**Routing is config-driven.** Each feature exports its route (`dashboardRoute`, `workoutsRoute`… a `RouteConfig`: `id`, `path`, `Component`, `handle: { icon, title, displayMode }`, optional `children`, declared `as const satisfies RouteConfig`). `app/routing/routes.ts` lists them in `sidebarRoutes` (`satisfies ReadonlyArray<SidebarRoute>`, the order is the sidebar's) and `authRoutes`. The same list feeds:
+- `app/routing/router.tsx` (`createBrowserRouter`): `/` renders `MainLayout`, the index route redirects to `/dashboard`, and the sidebar routes become children.
+- `layout/Sidebar/MainSidebar.tsx`, through `MainLayout`'s prop: one nav entry per route from `handle` (top level only, never `children`).
+- `MainHeader` shows the title of the deepest matched route that has one.
+
+Adding a domain means a `features/x/` folder with its screen, `x.routes.ts` and `index.ts`, a `MainDomain` value (`shared/types/domain.types.ts`), and an entry in `sidebarRoutes`. Route types (`RouteConfig`, `DisplayMode`) live in `shared/types/`.
 
 **Layout.** `MainLayout` is a CSS grid, exactly `h-dvh` with `overflow-hidden`: brand tile (`AppHeader`) + `MainHeader` on top, `MainSidebar` + `MainContent` below. The window never scrolls; only `MainContent` (`<main>`, `min-h-0 overflow-y-auto`) does, so anything `position: sticky` in a page (e.g. the widget edit bar) sticks relative to it. Header and sidebar are plain `bg-surface` panels; the only signature is the two colour washes (halos) of the `body` background. Below `md` the four blocks stack.
 
@@ -102,7 +108,7 @@ Adding a page means adding a `pages/X.tsx`, exporting it from `pages/index.ts`, 
 - Motion: a global `prefers-reduced-motion` rule in `index.css` neutralises CSS animations; JS animations (WAAPI, rAF, smooth scroll, exit timers) must check `prefersReducedMotion()` from `@/shared/utils`.
 - Font: Inter, self-hosted via `@fontsource-variable/inter` (imported in `main.tsx`).
 
-**Widget system** (`components/widgets/`, in progress, used only by `pages/Dashboard.tsx`). The spec is `docs/widgets/00-cadrage-v1.md`. It overrides `01-analyse.md` and `docs/vol-cookbook/05-widget-framework.md`. Key points:
+**Widget system** (`components/widgets/`, in progress, used only by `features/dashboard/screens/Dashboard.tsx`). The spec is `docs/widgets/00-cadrage-v1.md`. It overrides `01-analyse.md` and `docs/vol-cookbook/05-widget-framework.md`. Key points:
 - Domain-agnostic and "ready to plug": each archetype defines a data contract, and each catalog entry will provide a source function (fake in V1). No `domain`/`endpoint` in the target catalog.
 - There are three levels. The *archetype* (how a widget renders) owns its `Body`, a required `defaultSize` and a `minSize`. The *catalog entry* (`type`, `as const satisfies`, `WidgetType = keyof typeof widgetCatalog`) is code that is never persisted, and it can override `defaultSize`. The *instance* (`{ id: uuid, type, size: {width, height}, position: {x, y} }`) is the persisted placement, in grid units, 0-indexed. The default size is copied into the instance when a widget is added and is never applied at render time.
 - A catalog entry may carry `tone` (a CSS colour, e.g. `domainToneMap.habits`) for its icon tile. It is presentation only: the widget system never interprets it, so the catalog stays domain-agnostic.
@@ -121,7 +127,7 @@ Adding a page means adding a `pages/X.tsx`, exporting it from `pages/index.ts`, 
 - Strict TS: `strict`, `noUnusedLocals/Parameters`, `verbatimModuleSyntax` (type-only imports must use `import type`), `erasableSyntaxOnly`, `noUncheckedSideEffectImports`. A violation breaks `npm run build`.
 - `src/poc/` holds throwaway proof-of-concept code.
 
-Key rules from `docs/coding-conventions.md`: English identifiers and English UI text (some French text remains as legacy); `type`, not `interface`; props are `readonly` and named `XxxProps`; one default-exported component per file; barrel `index.ts` files contain re-exports only; `@/` for cross-folder imports and relative paths for siblings; `components/` (context-free UI) vs `layout/` (app shell) vs `pages/` (screens) vs `shared/` (no React components).
+Key rules from `docs/coding-conventions.md`: English identifiers and English UI text (some French text remains as legacy); `type`, not `interface`; props are `readonly` and named `XxxProps`; one default-exported component per file; barrel `index.ts` files contain re-exports only; `@/` for cross-folder imports and relative paths for siblings; `app/` (assembly) → `layout/` (app shell) → `features/` (business code by domain) → `components/` (context-free UI) → `shared/` (no React components).
 
 ## Repo notes
 

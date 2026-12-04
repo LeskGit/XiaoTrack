@@ -1,4 +1,4 @@
-import { Role } from '@/shared/api';
+import { Role } from './api/auth.types';
 
 /**
  * What the UI shows for each API role (the API sends 'USER' / 'ADMIN').

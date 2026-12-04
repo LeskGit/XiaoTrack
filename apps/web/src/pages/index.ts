@@ -1,8 +1,0 @@
-export { default as Dashboard } from './Dashboard'
-export { default as Nutrition } from './Nutrition'
-export { default as Workouts } from './Workouts'
-export { default as Planning } from './Planning'
-export { default as Habits } from './Habits'
-export { default as Notes } from './Notes'
-export { default as Login } from './Login'
-export { default as Register } from './Register'

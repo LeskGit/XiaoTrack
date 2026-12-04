@@ -1,3 +1,5 @@
 export type { BaseImgProps  } from './img.types.ts'
 export  { AuthDomain, MainDomain } from './domain.types.ts'
 export type { BaseCompoundProps } from './compound.types.ts'
+export { DisplayMode } from './routes.types.ts'
+export type { RouteConfig } from './routes.types.ts'

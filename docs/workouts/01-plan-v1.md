@@ -1,7 +1,7 @@
 # Workouts — Plan de développement, étape 1 (séances libres)
 
 > **Pour qui** : toi, clavier en main. **Spec de référence** : [`00-cadrage-v1.md`](00-cadrage-v1.md) (les renvois `§` sans autre précision pointent vers lui). **Modèle** : [`mcd-v1.md`](mcd-v1.md). **Architecture du front** : [`02-architecture-front.md`](02-architecture-front.md) (renvois `archi §`).
-> **État au 2026-12-03** : phases 0 à 2 (base, API Exercises, API Sessions) **terminées**. Phases 3 à 11 réécrites le 2026-12-03 d'après l'architecture du front ; elles remplacent les anciennes phases 3 à 6.
+> **État au 2026-12-04** : phases 0 à 3 **terminées** (base, API Exercises, API Sessions, migration vers `features/`). Phases 3 à 11 réécrites le 2026-12-03 d'après l'architecture du front ; elles remplacent les anciennes phases 3 à 6.
 > **Règle d'or** : chaque étape laisse une app **qui compile et qui tourne**. Ne passe à l'étape suivante que quand le « Terminé quand » est vrai. Un commit par étape.
 > **Pas de corrigé** : chaque étape dit *quoi* faire, *où*, *quel piège* éviter et *comment savoir que c'est fini*. Le *comment* est à toi.
 > **Qui écrit quoi** (règle de `CLAUDE.md`) : tu codes la logique. Le rangement (déplacements de fichiers, imports), la configuration du monorepo, le balisage et le style peuvent être écrits par Claude ; ces étapes sont marquées **[rangement]** ou **[config]**.
@@ -15,7 +15,7 @@ PHASE 0  ─ Base de données          enums + 5 modèles, migration, seed      
 PHASE 1  ─ API Exercises            lister, créer, modifier, préférences                      ✅
 PHASE 2  ─ API Sessions             CRUD, transitions, exercices et séries                    ✅
    │
-PHASE 3  ─ Migration features/      pages/ → features/, routes → app/routing, children         (sans Workouts)
+PHASE 3  ─ Migration features/      pages/ → features/, routes → app/routing, children        ✅
 PHASE 4  ─ Contrats                 packages/contracts, exerciseCount, API annotée
 PHASE 5  ─ Socle front Workouts     Query, appels API, hooks, toasts, routes et layout
 PHASE 6  ─ Liste et création        liste des séances, nouvelle séance
@@ -59,7 +59,7 @@ Le détail de ces phases est dans l'historique git (`git log -- docs/workouts/01
 
 ---
 
-## Phase 3 — Migration vers `features/` [rangement]
+## Phase 3 — Migration vers `features/` [rangement] ✅
 
 **But** : poser l'organisation du front **avant** Workouts, pour que son diff ne contienne que Workouts. Aucune fonctionnalité ne change.
 
@@ -82,12 +82,14 @@ Le détail de ces phases est dans l'historique git (`git log -- docs/workouts/01
   - chaque feature exporte **sa route** par son barrel (`export { dashboardRoute }`), et `sidebarRoutes` / `authRoutes` deviennent des listes de ces routes ;
   - `pages/` disparaît ;
   - `shared/api/` ne garde que `http.ts` (`request`, `ApiError`, `NetworkError`) ;
-  - `AuthProvider` reste dans `app/providers/` et importe `features/auth`.
+  - ~~`AuthProvider` reste dans `app/providers/`~~ **révisé le 2026-12-04** (archi §4.1 bis) : toute l'auth part dans `features/auth` (contexte, `AuthProvider`, `useAuth`, `roleLabel`), `layout/` passe au-dessus des features, et `MainLayout` reçoit `sidebarRoutes` en props.
 - **Pièges** :
   - `components/widgets` **ne bouge pas** : il est sans domaine ;
   - `shared/errors` importe `ApiError` depuis `shared/api` : vérifier que ça reste vrai après le déplacement de l'auth ;
   - une feature n'importe jamais les fichiers internes d'une autre feature, seulement son `index.ts`.
 - **Terminé quand** : `npm run build`, `npm run lint` et `npm test` passent ; aucun import de `@/pages` ; connexion, déconnexion, Dashboard et navigation marchent comme avant.
+
+**Fait le 2026-12-04.** Build, lint et 196 tests verts ; aucun import vers le haut de la pile ni dans les fichiers internes d'un feature. Les routes de domaine sont en `.ts` (`workouts.routes.ts`) : pas de JSX, et la règle react-refresh refuse un `.tsx` qui exporte autre chose que des composants.
 
 ---
 
@@ -157,7 +159,7 @@ Le détail de ces phases est dans l'historique git (`git log -- docs/workouts/01
 
 ### 5.5 Les routes et le layout
 
-- **Quoi** : `workouts.routes.tsx` avec `workoutsRoute` (`WorkoutsLayout`, onglets Sessions | Exercises, `<Outlet/>`) et trois écrans vides : `/workouts`, `/workouts/sessions/:id`, `/workouts/exercises` (archi §3.1).
+- **Quoi** : `workouts.routes.ts` (il existe déjà, sans enfants) avec `workoutsRoute` (`WorkoutsLayout`, onglets Sessions | Exercises, `<Outlet/>`) et trois écrans vides : `/workouts`, `/workouts/sessions/:id`, `/workouts/exercises` (archi §3.1).
 - **Piège** : l'onglet Sessions doit rester actif sur `/workouts/sessions/:id`.
 - **Terminé quand** : on passe d'un onglet à l'autre ; `/workouts/sessions/<un vrai id>` affiche le titre brut de la séance via `useSession`.
 
