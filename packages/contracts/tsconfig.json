@@ -1,0 +1,19 @@
+{
+  // Type-checks the package on its own (npm run typecheck -w @xiaotrack/contracts). Never emits:
+  // the apps read the .ts sources directly. Same strict rules as apps/web.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

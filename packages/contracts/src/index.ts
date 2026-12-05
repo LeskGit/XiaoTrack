@@ -1,8 +1,8 @@
-// TEMP 4.1: checks the wiring, replaced in 4.2
-export type Ping = { at: Date };
+// Public entry of @xiaotrack/contracts: re-exports only.
+// The API imports types only (import type); the web may also import the enum values.
 
-export const PingStatus = {
-    Ok: 'OK',
-    Down: 'DOWN',
-} as const;
-export type PingStatus = (typeof PingStatus)[keyof typeof PingStatus];
+export type { Jsonify } from './jsonify';
+
+export * from './workouts/enums';
+export * from './workouts/exercises.types';
+export * from './workouts/sessions.types';
