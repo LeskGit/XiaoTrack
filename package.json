@@ -4,14 +4,15 @@
   "version": "1.0.0",
   "description": "A dynamic and fullstack portfolio application built with NestJS (backend) and React + TypeScript (frontend).",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "install:all": "npm install --workspaces",
-    "dev": "npm run -ws --parallel dev",
-    "build": "npm run build -ws",
-    "start": "npm run start -ws",
+    "dev": "npm run -ws --parallel --if-present dev",
+    "build": "npm run build -ws --if-present",
+    "start": "npm run start -ws --if-present",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev:api": "npm run dev -w apps/api",
     "dev:web": "npm run dev -w apps/web",

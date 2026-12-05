@@ -59,7 +59,6 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         () => ({ ...state, login, register, logout }),
         [state, login, register, logout],
     );
-
-    // React 19: the context itself is the provider (no more `.Provider`)
+    
     return <AuthContext value={value}>{children}</AuthContext>;
 }
