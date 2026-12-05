@@ -14,6 +14,23 @@ export const ErrorKind = {
 
 export type ErrorKind = (typeof ErrorKind)[keyof typeof ErrorKind];
 
+/**
+ * true when the request itself was refused: sending it again unchanged gives the same answer.
+ * false for network, server and unknown errors, which may go away on their own.
+ */
+export function isClientError(error: unknown): boolean {
+    switch (toErrorKind(error)) {
+        case ErrorKind.Validation:
+        case ErrorKind.Unauthorized:
+        case ErrorKind.Forbidden:
+        case ErrorKind.NotFound:
+        case ErrorKind.Conflict:
+            return true;
+        default:
+            return false;
+    }
+}
+
 /** Sorts anything a `catch` received into an `ErrorKind`. */
 export function toErrorKind(error: unknown): ErrorKind {
     if (error instanceof NetworkError) return ErrorKind.Network;

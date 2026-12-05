@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, NetworkError } from '@/shared/api';
-import { ErrorKind, getErrorMessage, reportError, toErrorKind } from '@/shared/errors';
+import { ErrorKind, getErrorMessage, isClientError, reportError, toErrorKind } from '@/shared/errors';
 
 describe('toErrorKind', () => {
     it.each([
@@ -23,6 +23,21 @@ describe('toErrorKind', () => {
 
     it.each([new TypeError('bug'), 'a string', null, undefined])('sorts anything else (%p) into unknown', (error) => {
         expect(toErrorKind(error)).toBe(ErrorKind.Unknown);
+    });
+});
+
+describe('isClientError', () => {
+    it.each([400, 401, 403, 404, 409])('is true for an ApiError %i: the request itself was refused', (status) => {
+        expect(isClientError(new ApiError(status, 'message'))).toBe(true);
+    });
+
+    it.each([500, 503, 418])('is false for an ApiError %i: it may go away on its own', (status) => {
+        expect(isClientError(new ApiError(status, 'message'))).toBe(false);
+    });
+
+    it('is false for a NetworkError and for anything else', () => {
+        expect(isClientError(new NetworkError())).toBe(false);
+        expect(isClientError(new TypeError('bug'))).toBe(false);
     });
 });
 

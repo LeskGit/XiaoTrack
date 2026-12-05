@@ -5,12 +5,15 @@ import '@fontsource-variable/inter'
 import './assets/css/index.css'
 import { RouterProvider } from 'react-router-dom'
 import { router } from '@/app/routing/router'
+import { QueryProvider } from '@/app/providers/query'
 import { AuthProvider } from '@/features/auth'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-      <AuthProvider>
+    <AuthProvider>
+      <QueryProvider>
         <RouterProvider router={router} />
-      </AuthProvider>
+      </QueryProvider>
+    </AuthProvider>
   </StrictMode>
 )
