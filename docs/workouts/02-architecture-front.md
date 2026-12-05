@@ -158,7 +158,7 @@ SessionScreen                      lit la séance (useSession), aiguille selon l
 | 5.1 | Un feature est rangé **par sorte de fichier** : `api/`, `queries/`, `utils/`, `components/`, `screens/` | On sait où chercher selon la nature du fichier. Les données (api, queries) servent à plusieurs écrans, donc elles ne suivent pas les écrans |
 | 5.2 | **Un fichier par controller Nest**, des deux côtés (`sessionSets.api.ts`, `sessionSets.queries.ts`) ; clés dans `queryKeys.ts` | Un bug sur une route se retrouve des deux côtés par le même nom. Une faute de frappe dans une clé serait un bug silencieux |
 | 5.3 | Le barrel public n'expose que **le strict nécessaire** (`workoutsRoute`). La config des routes migre de `shared/config/` vers **`app/routing/`** | La frontière reste nette. `shared/` est en bas de la pile : il ne peut pas importer les features (il importait `pages/` avant la migration, ce qui était une entorse) |
-| 5.4 | `contracts` : **un dossier par domaine** ; lu **directement en `.ts`, sans build** ; l'API n'en importe **que des types** ; un **garde-fou** vérifie que ses enums restent identiques à ceux de Prisma | Même découpage que `features/`. Aucune étape de build à oublier. Un `import` de valeur casserait Nest à l'exécution, alors que le build passerait |
+| 5.4 | `contracts` : **un dossier par domaine** ; lu **directement en `.ts`, sans build** ; l'API n'en importe **que des types** ; un **garde-fou** vérifie que ses enums restent identiques à ceux de Prisma | Même découpage que `features/`. Aucune étape de build à oublier. Un `import` de valeur ne tient que parce que Node 26 sait lire un `.ts` tout seul (*type stripping*, expérimental) : c'est fragile, d'où la règle (révisé le 2026-12-05, voir ci-dessous) |
 
 ### `features/workouts`
 
@@ -199,19 +199,23 @@ features/workouts/
 
 ```
 packages/contracts/
-  package.json                 name: "@xiaotrack/contracts", pointe sur src/index.ts
+  package.json                 name: "@xiaotrack/contracts", pointe sur src/index.ts ; script typecheck
+  tsconfig.json                vérifie le paquet seul (strict, noEmit) : npm run typecheck -w @xiaotrack/contracts
   src/
     index.ts                   barrel
     jsonify.ts                 Jsonify<T> : Date → string, récursif
     workouts/
       enums.ts                 SessionStatus, SessionExerciseStatus, MeasureType, ExerciseCategory, UserExerciseState
       exercises.types.ts       ExerciseView, CreateExercisePayload, UpdateExercisePayload, ExercisePreferencesPayload
-      sessions.types.ts        SessionSummary, SessionDetail, SessionExerciseView, SessionSetView + leurs payloads
+      sessions.types.ts        SessionView (la séance seule, renvoyée par create / update / start / finish / reopen),
+                               SessionSummary, SessionDetail, SessionExerciseView, SessionSetView + leurs payloads
 ```
 
 - **Le web** importe types et enums. Vite transforme le TypeScript du paquet comme le sien.
-- **L'API** n'importe **que des types** (`import type`). Ses services annotent leur retour (`Promise<SessionDetail>`), et ses DTO respectent les payloads (`class CreateSessionDto implements CreateSessionPayload`). Ses enums d'exécution restent ceux de Prisma.
-- **Garde-fou** : une vérification de type côté API compare les enums de Prisma à ceux de `contracts`. Un statut ajouté dans `schema.prisma` mais oublié dans `contracts` casse le build de l'API.
+- **L'API** n'importe **que des types** (`import type`). Ses services annotent leur retour (`Promise<SessionDetail>`), et ses DTO respectent les payloads (`class CreateSessionDto implements CreateSessionPayload`). Ses enums d'exécution restent ceux de Prisma. Ses anciens types locaux (`ExerciseView`, `SessionSetView`) sont supprimés : le paquet est la seule source.
+- **Pourquoi seulement des types** (précisé le 2026-12-05) : un import de valeur produit un `require('@xiaotrack/contracts')` dans le JS de Nest, qui charge alors le `.ts`. Sous Node 26, ça marche grâce au *type stripping* (le lien du workspace mène hors de `node_modules`) ; sans lui (`--no-experimental-strip-types`, Node plus ancien), Nest plante au démarrage. Et une image Docker devrait embarquer `packages/`. Trop fragile pour s'y fier.
+- **Garde-fou** : `apps/api/src/contracts.guard.ts` compare chaque enum de Prisma à celui de `contracts` (type `Equal`, sans code exécuté). Un statut ajouté dans `schema.prisma` mais oublié dans `contracts` casse le build de l'API.
+- **`ownerId` ne sort jamais** : chaque requête dont le résultat est renvoyé passe `omit: SESSION_OMIT` (`sessions.constants.ts`). Le type seul ne suffit pas : TypeScript tolère un champ en trop sur un objet qui n'est pas un littéral.
 
 ---
 

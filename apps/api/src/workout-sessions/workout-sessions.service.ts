@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CreateSessionDto } from './dto/create-session.dto';
 import { PrismaService } from '../prisma/prisma.service';
-import type { WorkoutSession } from '../generated/prisma/client';
-import { TITLE_DATE_FORMAT } from './sessions.constants';
+import type { SessionDetail, SessionSummary, SessionView } from '@xiaotrack/contracts';
+import { SESSION_OMIT, TITLE_DATE_FORMAT } from './sessions.constants';
 import { SessionAccessService } from './session-access.service';
 import { SessionAction } from './session-access.constants';
 import type { UpdateSessionDto } from './dto/update-session.dto';
@@ -17,7 +17,7 @@ export class WorkoutSessionsService {
         private readonly access: SessionAccessService,
     ) {}
 
-    async createSession(userId: string, dto: CreateSessionDto): Promise<WorkoutSession> {
+    async createSession(userId: string, dto: CreateSessionDto): Promise<SessionView> {
         const scheduledDate = dto.scheduledDate ? new Date(dto.scheduledDate) : null;
 
         return this.prisma.workoutSession.create({
@@ -26,11 +26,12 @@ export class WorkoutSessionsService {
                 scheduledDate,
                 ownerId: userId,
             },
+            omit: SESSION_OMIT,
         });
     }
 
     // Title and date only; the title is not regenerated when the date changes
-    async updateSession(userId: string, sessionId: string, dto: UpdateSessionDto): Promise<WorkoutSession> {
+    async updateSession(userId: string, sessionId: string, dto: UpdateSessionDto): Promise<SessionView> {
         const session = await this.access.getOwnedSession(userId, sessionId);
         this.access.assertAllowed(session, SessionAction.EditInfo);
 
@@ -38,6 +39,7 @@ export class WorkoutSessionsService {
             where: { ownerId: userId, id: sessionId },
             // scheduledDate: string → Date, null → cleared, undefined → untouched
             data: { title: dto.title, scheduledDate: dto.scheduledDate ? new Date(dto.scheduledDate) : dto.scheduledDate },
+            omit: SESSION_OMIT,
         });
     }
 
@@ -51,7 +53,7 @@ export class WorkoutSessionsService {
         });
     }
 
-    async startSession(userId: string, sessionId: string): Promise<WorkoutSession> {
+    async startSession(userId: string, sessionId: string): Promise<SessionView> {
         const session = await this.access.getOwnedSession(userId, sessionId);
         this.access.assertAllowed(session, SessionAction.Start);
         await this.access.assertNoOtherInProgress(userId, sessionId);
@@ -59,11 +61,12 @@ export class WorkoutSessionsService {
         return this.prisma.workoutSession.update({
             where: { id: sessionId },
             data: { status: SessionStatus.IN_PROGRESS, startedAt: new Date() },
+            omit: SESSION_OMIT,
         });
     }
 
     // PENDING exercises become SKIPPED; endedAt is only set the first time (a Reopen keeps it)
-    async finishSession(userId: string, sessionId: string, dto: FinishSessionDto): Promise<WorkoutSession> {
+    async finishSession(userId: string, sessionId: string, dto: FinishSessionDto): Promise<SessionView> {
         const session = await this.access.getOwnedSession(userId, sessionId);
         this.access.assertAllowed(session, SessionAction.Finish);
 
@@ -81,6 +84,7 @@ export class WorkoutSessionsService {
                     feeling: dto.feeling,
                     notes: dto.notes,
                 },
+                omit: SESSION_OMIT,
             }),
         ]);
 
@@ -88,7 +92,7 @@ export class WorkoutSessionsService {
     }
 
     // Fixing a mistake is not training: startedAt and endedAt stay as they are
-    async reopenSession(userId: string, sessionId: string): Promise<WorkoutSession> {
+    async reopenSession(userId: string, sessionId: string): Promise<SessionView> {
         const session = await this.access.getOwnedSession(userId, sessionId);
         this.access.assertAllowed(session, SessionAction.Reopen);
         await this.access.assertNoOtherInProgress(userId, sessionId);
@@ -96,13 +100,15 @@ export class WorkoutSessionsService {
         return this.prisma.workoutSession.update({
             where: { id: sessionId },
             data: { status: SessionStatus.IN_PROGRESS },
+            omit: SESSION_OMIT,
         });
     }
 
     // The history list: one summary per session, not its exercises and sets (GET /sessions/:id has those)
-    async findSessions(userId: string) {
-        return this.prisma.workoutSession.findMany({
+    async findSessions(userId: string): Promise<SessionSummary[]> {
+        const sessions = await this.prisma.workoutSession.findMany({
             where: { ownerId: userId },
+            omit: SESSION_OMIT,
             include: { _count: { select: { sessionExercises: true } } },
             // Undated drafts first, then the most recent day; same day (or both undated): newest first
             orderBy: [
@@ -110,13 +116,17 @@ export class WorkoutSessionsService {
                 { createdAt: 'desc' },
             ],
         });
+
+        // Prisma's _count shape stays on the server: the front gets a plain exerciseCount
+        return sessions.map(({ _count, ...session }) => ({ ...session, exerciseCount: _count.sessionExercises }));
     }
 
     // One session with everything the session screen needs, exercises and sets in their order
-    async findSession(userId: string, sessionId: string) {
+    async findSession(userId: string, sessionId: string): Promise<SessionDetail> {
         const session = await this.prisma.workoutSession.findFirst({
             // Filtering by owner here: someone else's session is "not found", like one that does not exist
             where: { id: sessionId, ownerId: userId },
+            omit: SESSION_OMIT,
             include: {
                 sessionExercises: {
                     orderBy: { position: 'asc' },

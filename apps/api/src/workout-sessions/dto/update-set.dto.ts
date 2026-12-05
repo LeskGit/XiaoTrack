@@ -1,8 +1,9 @@
 import { IsBoolean, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from "class-validator";
 import { SetTargetsDto } from "./set-targets.dto";
+import type { UpdateSetPayload } from "@xiaotrack/contracts";
 
 // Targets (PLANNED only) + what was actually done (IN_PROGRESS only); null clears a field
-export class UpdateSetDto extends SetTargetsDto {
+export class UpdateSetDto extends SetTargetsDto implements UpdateSetPayload {
 
     @IsOptional()
     @IsInt()

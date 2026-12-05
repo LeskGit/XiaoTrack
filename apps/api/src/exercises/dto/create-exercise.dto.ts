@@ -7,8 +7,9 @@ import {
   MaxLength,
 } from 'class-validator';
 import { ExerciseCategory, MeasureType } from '../../generated/prisma/enums';
+import type { CreateExercisePayload } from '@xiaotrack/contracts';
 
-export class CreateExerciseDto {
+export class CreateExerciseDto implements CreateExercisePayload {
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )

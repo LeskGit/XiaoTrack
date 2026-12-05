@@ -1,9 +1,10 @@
 import { IsEnum, IsInt, IsOptional, Min, ValidateIf } from "class-validator";
 import { UserExerciseState } from "../../generated/prisma/enums";
+import type { ExercisePreferencesPayload } from "@xiaotrack/contracts";
 
 
 
-export class UpdatePreferencesDto {
+export class UpdatePreferencesDto implements ExercisePreferencesPayload {
 
     @IsOptional()
     @IsInt()

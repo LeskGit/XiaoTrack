@@ -1,7 +1,8 @@
 import { IsInt, IsOptional, IsUUID, Max, Min } from "class-validator";
+import type { AddSessionExercisePayload } from "@xiaotrack/contracts";
 
 
-export class AddSessionExerciseDto {
+export class AddSessionExerciseDto implements AddSessionExercisePayload {
 
     @IsUUID()
     exerciseId!: string;

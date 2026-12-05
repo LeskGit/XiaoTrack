@@ -1,7 +1,7 @@
 # Workouts — Plan de développement, étape 1 (séances libres)
 
 > **Pour qui** : toi, clavier en main. **Spec de référence** : [`00-cadrage-v1.md`](00-cadrage-v1.md) (les renvois `§` sans autre précision pointent vers lui). **Modèle** : [`mcd-v1.md`](mcd-v1.md). **Architecture du front** : [`02-architecture-front.md`](02-architecture-front.md) (renvois `archi §`).
-> **État au 2026-12-04** : phases 0 à 3 **terminées** (base, API Exercises, API Sessions, migration vers `features/`). Phases 3 à 11 réécrites le 2026-12-03 d'après l'architecture du front ; elles remplacent les anciennes phases 3 à 6.
+> **État au 2026-12-05** : phases 0 à 4 **terminées** (base, API Exercises, API Sessions, migration vers `features/`, contrats partagés). Phases 3 à 11 réécrites le 2026-12-03 d'après l'architecture du front ; elles remplacent les anciennes phases 3 à 6.
 > **Règle d'or** : chaque étape laisse une app **qui compile et qui tourne**. Ne passe à l'étape suivante que quand le « Terminé quand » est vrai. Un commit par étape.
 > **Pas de corrigé** : chaque étape dit *quoi* faire, *où*, *quel piège* éviter et *comment savoir que c'est fini*. Le *comment* est à toi.
 > **Qui écrit quoi** (règle de `CLAUDE.md`) : tu codes la logique. Le rangement (déplacements de fichiers, imports), la configuration du monorepo, le balisage et le style peuvent être écrits par Claude ; ces étapes sont marquées **[rangement]** ou **[config]**.
@@ -16,7 +16,7 @@ PHASE 1  ─ API Exercises            lister, créer, modifier, préférences   
 PHASE 2  ─ API Sessions             CRUD, transitions, exercices et séries                    ✅
    │
 PHASE 3  ─ Migration features/      pages/ → features/, routes → app/routing, children        ✅
-PHASE 4  ─ Contrats                 packages/contracts, exerciseCount, API annotée
+PHASE 4  ─ Contrats                 packages/contracts, exerciseCount, API annotée            ✅
 PHASE 5  ─ Socle front Workouts     Query, appels API, hooks, toasts, routes et layout
 PHASE 6  ─ Liste et création        liste des séances, nouvelle séance
 PHASE 7  ─ Séance planifiée         aiguillage, préparation, sélecteur, Start
@@ -93,7 +93,7 @@ Le détail de ces phases est dans l'historique git (`git log -- docs/workouts/01
 
 ---
 
-## Phase 4 — Les contrats partagés
+## Phase 4 — Les contrats partagés ✅
 
 ### 4.1 Le paquet [config]
 
@@ -120,9 +120,15 @@ Le détail de ces phases est dans l'historique git (`git log -- docs/workouts/01
   - les DTO déclarent `implements` le payload correspondant ;
   - un garde-fou de type compare les enums de Prisma à ceux du paquet.
 - **Pièges** :
-  - côté API, **uniquement des `import type`** depuis le paquet : un import de valeur passe le build mais casse Nest au démarrage ;
+  - côté API, **uniquement des `import type`** depuis le paquet : un import de valeur charge le `.ts` à l'exécution, ce qui ne tient que grâce au *type stripping* de Node 26 (archi §5.4) ;
   - adapter les tests Jest qui vérifient la forme de la liste.
 - **Terminé quand** : `npm run build` et `npm test` passent dans `apps/api` ; renommer un champ dans le paquet casse le build de l'API **et** celui du web (essaie, puis annule).
+
+**Fait le 2026-12-05.**
+- 4.1 : `packages/*` dans les workspaces, `--if-present` sur les scripts `dev` / `build` / `start` de la racine (un paquet sans ces scripts ne casse plus la commande).
+- 4.2 : `jsonify.ts` et `workouts/` (enums, `exercises.types.ts`, `sessions.types.ts` en trois sections), plus un `tsconfig.json` et un script `typecheck` pour vérifier le paquet seul. Ajout de **`SessionView`** (la séance sans ses exercices), renvoyé par create / update / start / finish / reopen.
+- 4.3 : `exerciseCount` dans la liste ; `ownerId` retiré de toutes les réponses de séance (`omit: SESSION_OMIT`) ; services annotés ; `ExerciseView` et `SessionSetView` locaux remplacés par ceux du paquet (`exercise-view.type.ts` devient `exercise-preferences.type.ts`) ; les 11 DTO en `implements` ; garde-fou `contracts.guard.ts`.
+- Vérifié : build de l'API ; une séance créée puis lue (liste, détail) sur la base `dev` ne contient plus `ownerId` ; renommer `exerciseCount` ou une valeur d'enum dans le paquet casse le build de l'API. Le web n'importe pas encore le paquet (phase 5), donc l'essai côté web reste à faire. L'API n'a aucun test unitaire Jest : `npm test` s'arrête sur « No tests found ».
 
 ---
 

@@ -9,6 +9,7 @@ import { DEFAULT_SET_COUNT } from "./sessions.constants";
 import { ReorderSessionExercisesDto } from "./dto/reorder-session-exercises.dto";
 import { UpdateSessionExerciseDto } from "./dto/update-session-exercise.dto";
 import { withSetViews } from "./session-set-view";
+import type { SessionExerciseView } from "@xiaotrack/contracts";
 
 // What the session screen needs for one exercise
 const SESSION_EXERCISE_INCLUDE = {
@@ -24,7 +25,7 @@ export class SessionExercisesService {
     ) {}
 
     // Added at the end, with its empty sets, in one write
-    async addExercise(userId: string, sessionId: string, dto: AddSessionExerciseDto) {
+    async addExercise(userId: string, sessionId: string, dto: AddSessionExerciseDto): Promise<SessionExerciseView> {
         const session = await this.access.getOwnedSession(userId, sessionId);
         this.access.assertAllowed(session, SessionAction.EditInfo);
 
@@ -66,7 +67,7 @@ export class SessionExercisesService {
         return withSetViews(sessionExercise);
     }
 
-    async reorderExercises(userId: string, sessionId: string, dto: ReorderSessionExercisesDto) {
+    async reorderExercises(userId: string, sessionId: string, dto: ReorderSessionExercisesDto): Promise<void> {
         const session = await this.access.getOwnedSession(userId, sessionId);
         this.access.assertAllowed(session, SessionAction.EditInfo);
 
@@ -86,7 +87,7 @@ export class SessionExercisesService {
     }
 
      // The rule depends on the fields sent: plan fields need PLANNED, done fields need IN_PROGRESS
-    async updateExercise(userId: string, sessionExerciseId: string, dto: UpdateSessionExerciseDto) {
+    async updateExercise(userId: string, sessionExerciseId: string, dto: UpdateSessionExerciseDto): Promise<SessionExerciseView> {
         const { workoutSession } = await this.access.getOwnedSessionExercise(userId, sessionExerciseId);
 
         if (dto.restSeconds !== undefined || dto.instructions !== undefined) {

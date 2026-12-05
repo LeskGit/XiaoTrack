@@ -1,8 +1,9 @@
 import { Transform } from "class-transformer";
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
+import type { FinishSessionPayload } from "@xiaotrack/contracts";
 
 // Both optional: the end screen can be skipped
-export class FinishSessionDto {
+export class FinishSessionDto implements FinishSessionPayload {
     
     @IsOptional()
     @IsInt()

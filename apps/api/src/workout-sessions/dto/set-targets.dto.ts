@@ -1,7 +1,8 @@
 import { IsInt, IsNumber, IsOptional, Max, Min } from "class-validator";
+import type { SetTargetsPayload } from "@xiaotrack/contracts";
 
 // Every field optional; null clears it
-export class SetTargetsDto {
+export class SetTargetsDto implements SetTargetsPayload {
 
     @IsOptional()
     @IsInt()

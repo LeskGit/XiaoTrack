@@ -1,5 +1,5 @@
 import { UserExerciseState } from "../generated/prisma/enums";
-import { ExercisePreferences } from "./exercise-view.type";
+import type { ExercisePreferences } from "./exercise-preferences.type";
 
 
 /** Rest used when the user has set no preference on an exercise. */

@@ -1,7 +1,8 @@
 import { IsEnum, IsInt, IsOptional, IsString, MaxLength, Min, ValidateIf } from "class-validator";
 import { SessionExerciseStatus } from "../../generated/prisma/enums";
+import type { UpdateSessionExercisePayload } from "@xiaotrack/contracts";
 
-export class UpdateSessionExerciseDto {
+export class UpdateSessionExerciseDto implements UpdateSessionExercisePayload {
     
     // Plan (PLANNED only)
     @ValidateIf((_, value) => value !== undefined)

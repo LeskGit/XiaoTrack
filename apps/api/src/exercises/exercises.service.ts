@@ -1,6 +1,7 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import type { ExercisePreferences, ExerciseView } from './exercise-view.type';
+import type { ExerciseView } from '@xiaotrack/contracts';
+import type { ExercisePreferences } from './exercise-preferences.type';
 import type { Exercise } from '../generated/prisma/client';
 import type { CreateExerciseDto } from './dto/create-exercise.dto';
 import { DEFAULT_REST_SECONDS, NO_PREFERENCES } from './exercises.constants';
