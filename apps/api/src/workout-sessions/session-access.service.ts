@@ -48,7 +48,7 @@ export class SessionAccessService {
         }
     }
 
-    // Start and Reopen: only one session IN_PROGRESS per user (cadrage §4.1)
+    // Start and Reopen: only one session IN_PROGRESS per user
     async assertNoOtherInProgress(userId: string, sessionId: string): Promise<void> {
         const other = await this.prisma.workoutSession.findFirst({
             where: { ownerId: userId, status: SessionStatus.IN_PROGRESS, id: { not: sessionId } },

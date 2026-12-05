@@ -41,7 +41,7 @@ export default function MainHeader() {
             // Success: the context switches to 'anonymous' and RequireAuth redirects to /login (nothing to reset)
             await logout();
         } catch (error) {
-            // Decision K: the cookie is still there, so we stay logged in and let the user retry
+            // The cookie is still there, so we stay logged in and let the user retry
             reportError(error, "logout");
             setIsLoggingOut(false);
         }

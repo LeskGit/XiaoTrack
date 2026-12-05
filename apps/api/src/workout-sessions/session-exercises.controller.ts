@@ -5,7 +5,7 @@ import { AddSessionExerciseDto } from './dto/add-session-exercise.dto';
 import { ReorderSessionExercisesDto } from './dto/reorder-session-exercises.dto';
 import { UpdateSessionExerciseDto } from './dto/update-session-exercise.dto';
 
-// No prefix: the routes start either from the session or from the session exercise (cadrage §8.2)
+// No prefix: the routes start either from the session or from the session exercise
 @Controller()
 export class SessionExercisesController {
     constructor(private readonly sessionExercisesService: SessionExercisesService) {}

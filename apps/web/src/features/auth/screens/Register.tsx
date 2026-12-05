@@ -24,7 +24,7 @@ export default function Register() {
         return null;
     }
 
-    // Already logged in, or just registered (register logs in right after, decision D): leave the page
+    // Already logged in, or just registered (register logs in right after): leave the page
     if (status === AuthStatus.Authenticated) {
         return <Navigate to={from} replace />;
     }

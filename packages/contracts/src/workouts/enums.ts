@@ -6,7 +6,7 @@ export const SessionStatus = {
     Planned: 'PLANNED',
     InProgress: 'IN_PROGRESS',
     Done: 'DONE',
-    /** Step 2 only: a planned session that was not done. */
+    /** Not used yet (comes with programs): a planned session that was not done. */
     Skipped: 'SKIPPED',
 } as const;
 export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus];

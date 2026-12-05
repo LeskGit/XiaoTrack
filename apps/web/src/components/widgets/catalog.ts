@@ -20,7 +20,7 @@ export const widgetCatalog = {
         defaultSize: {width: 4, height: 3}
     },
 
-    // Test entries (V2): varied sizes to exercise the push and compaction rules.
+    // Test entries: varied sizes to exercise the push and compaction rules.
     // Sizes go from 2×1 to full width (12×2).
 
     // Nutrition

@@ -1,6 +1,6 @@
 /**
  * Vertical compaction: every widget moves up until it touches another one
- * or the top of the grid (cadrage V2 §5).
+ * or the top of the grid.
  */
 
 import type { WidgetInstance } from "../widgets.types";

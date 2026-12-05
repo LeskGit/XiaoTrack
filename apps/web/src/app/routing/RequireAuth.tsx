@@ -16,7 +16,7 @@ export default function RequireAuth() {
         );
     }
 
-    // Not logged in: go to /login and remember where we were heading (decision B)
+    // Not logged in: go to /login and remember where we were heading
     if (status === AuthStatus.Anonymous) {
         return <Navigate to={`/${AuthDomain.DomainLogin}`} replace state={{ from: location }} />;
     }

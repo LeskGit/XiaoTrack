@@ -1,5 +1,5 @@
 /**
- * Layout resolution while a widget is being moved (cadrage V2 §4).
+ * Layout resolution while a widget is being moved.
  *
 */
 

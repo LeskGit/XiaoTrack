@@ -1,5 +1,5 @@
 /**
- * Pixels → grid cell conversion while dragging (cadrage V2 §3.2).
+ * Pixels → grid cell conversion while dragging.
  * Pure: the DOM measurement happens in the hook, not here.
  */
 

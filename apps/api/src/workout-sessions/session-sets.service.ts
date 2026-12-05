@@ -62,7 +62,7 @@ export class SessionSetsService {
         const { sessionExercise, ...set } = await this.access.getOwnedSet(userId, setId);
         const session = sessionExercise.workoutSession;
 
-        // Targets are frozen at Start, the actual values only exist during the session (§4.4)
+        // Targets are frozen at Start, the actual values only exist during the session
         if (TARGET_FIELDS.some((field) => dto[field] !== undefined)) {
             this.access.assertAllowed(session, SessionAction.EditPlan);
         }

@@ -4,7 +4,7 @@ import { SessionSetsService } from './session-sets.service';
 import { SetTargetsDto } from './dto/set-targets.dto';
 import { UpdateSetDto } from './dto/update-set.dto';
 
-// No prefix: adding starts from the session exercise, the rest from the set (cadrage §8.2)
+// No prefix: adding starts from the session exercise, the rest from the set
 @Controller()
 export class SessionSetsController {
     constructor(private readonly sessionSetsService: SessionSetsService) {}

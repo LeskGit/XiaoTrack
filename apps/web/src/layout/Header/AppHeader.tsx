@@ -2,7 +2,7 @@ import { Icon } from "@/components/icons"
 import RisingArrow from '@/assets/icons/rising-arrow.svg?react'
 
 /*
-  Logo tile: one of the two places allowed to use the brand gradient (charter §3).
+  Logo tile: one of the two places allowed to use the brand gradient.
   A thin inner light edge (ring-inset), a sheen on the top half (before:) and a coloured glow.
 */
 const logoTileClasses = [

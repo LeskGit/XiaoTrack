@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Design tokens: the charter is docs/design/charte-graphique.md (visual board: apps/web/planche-charte-v1.html).
+ * Design tokens.
  * Each variable of a Tailwind namespace (--color-*, --text-*, --radius-*, --shadow-*, --ease-*, --font-*)
  * also creates the matching utilities: bg-surface, text-ink-muted, text-label, rounded-lg, shadow-card...
  * Rule: components use these tokens, never a raw colour (no rgb(), no oklch(), no bg-sky-50, no text-gray-500).
@@ -126,7 +126,7 @@
 }
 
 @layer components {
-    /* ── Buttons shared by the whole app (charter §4) ── */
+    /* ── Buttons shared by the whole app ── */
     .btn {
         display: inline-flex;
         align-items: center;
@@ -243,7 +243,7 @@
         padding: 0;
     }
 
-    /* ── Text field shared by every form (charter §6: radius-md for fields) ── */
+    /* ── Text field shared by every form ── */
     .field {
         height: 2.5rem;
         padding: 0 0.75rem;
@@ -269,7 +269,7 @@
 }
 
 @layer base {
-    /* The one signature (charter 1C): two very soft colour washes (blue top-left, violet top-right)
+    /* The one signature: two very soft colour washes (blue top-left, violet top-right)
        over the plain canvas. Fixed, so they stay put while the content scrolls. */
     body {
         background-color: var(--color-canvas);

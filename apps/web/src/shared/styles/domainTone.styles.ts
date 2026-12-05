@@ -1,7 +1,7 @@
 import type { MainDomain } from "@/shared/types/domain.types";
 
 /**
- * Colour of each domain (charter §2.5), as a CSS value for the --tone variable read by the
+ * Colour of each domain, as a CSS value for the --tone variable read by the
  * `tone-tile` utility. Only for icon tiles: never on buttons, text or charts.
  * The dashboard is not a domain of its own: it takes the interface accent.
  */

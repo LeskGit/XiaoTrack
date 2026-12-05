@@ -14,7 +14,7 @@ export const router = createBrowserRouter([
         children: [
             {
                 path: "/",
-                // The shell gets the route list as a prop: layout/ never imports app/ (conventions §7.4)
+                // The shell gets the route list as a prop: layout/ never imports app/
                 element: <MainLayout sidebarRoutes={sidebarRoutes} />,
                 children: [
                     {index: true, loader: () => redirect("/dashboard")},

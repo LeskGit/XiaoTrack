@@ -11,7 +11,7 @@ const linkIdle = "text-ink-soft hover:bg-accent-soft hover:text-ink";
 const indicatorBase = "absolute top-1/2 -left-3 w-[3px] -translate-y-1/2 rounded-r-full bg-accent transition-[height,opacity] duration-300";
 
 /*
-  Icon tile tinted by the entry's domain (charter §2.5, tone-tile utility in index.css):
+  Icon tile tinted by the entry's domain (tone-tile utility in index.css):
   soft at rest, filled with the domain colour when active.
 */
 const tileBase = "tone-tile flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors duration-200";

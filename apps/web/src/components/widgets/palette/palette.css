@@ -60,7 +60,7 @@
         background-color: var(--color-line-strong);
     }
 
-    /* The "+" button is a .btn-soft (index.css): repeated action, no gradient (charter §3) */
+    /* The "+" button is a .btn-soft (index.css): repeated action, no gradient */
     .palette-item-add {
         flex-shrink: 0;
         width: 2rem;

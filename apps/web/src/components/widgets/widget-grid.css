@@ -184,7 +184,7 @@
         }
     }
 
-    /* Edit mode: the card's title bar is the drag handle (cadrage V2 §3.1) */
+    /* Edit mode: the card's title bar is the drag handle */
     .widget-card-handle {
         cursor: grab;
         touch-action: none;       /* a finger drags the widget instead of scrolling the page */
@@ -261,7 +261,7 @@
         position: relative;
         flex: 1;
         min-height: 0;
-        color: var(--color-data-1);   /* data colour, not the interface accent (charter §2.3) */
+        color: var(--color-data-1);   /* data colour, not the interface accent */
         /* Drawn from left to right on first display */
         animation: chart-reveal 900ms var(--ease-out-soft) 150ms backwards;
     }
@@ -343,7 +343,7 @@
 
     /* ───────────────────────── Drag ───────────────────────── */
 
-    /* A gesture is running (cadrage V2 §7): the hand stays closed over the whole grid,
+    /* A gesture is running: the hand stays closed over the whole grid,
        and no text gets selected on the way */
     .widget-grid.is-drag-active,
     .widget-grid.is-drag-active .widget-card-handle {
@@ -351,7 +351,7 @@
         user-select: none;
     }
 
-    /* The held widget follows the pointer without leaving its grid cell (cadrage V2 §3.4).
+    /* The held widget follows the pointer without leaving its grid cell.
        translate / scale are separate properties: only the lift is animated,
        the follow stays instant (a transition on translate would make it lag behind). */
     .widget-cell.is-dragging {
@@ -371,7 +371,7 @@
         border-color: var(--color-accent-line);
     }
 
-    /* Where the held widget will land (cadrage V2 §3.3). Never catches the pointer.
+    /* Where the held widget will land. Never catches the pointer.
        Drawn under the widgets: during the dwell delay a neighbour that has not moved yet
        hides it, and it shows up as the neighbour makes room. */
     .widget-placeholder {

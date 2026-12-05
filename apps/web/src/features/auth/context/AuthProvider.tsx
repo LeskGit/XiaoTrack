@@ -39,7 +39,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         setState({ status: AuthStatus.Authenticated, user });
     }, []);
 
-    // The API does not set the cookie on register: log in right after (decision D)
+    // The API does not set the cookie on register: log in right after
     const register = useCallback(
         async ({ displayName, email, password }: RegisterPayload) => {
             await authApi.register({ displayName, email, password });

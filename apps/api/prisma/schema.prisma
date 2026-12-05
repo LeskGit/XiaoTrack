@@ -33,7 +33,7 @@ enum SessionStatus {
   PLANNED
   IN_PROGRESS
   DONE
-  // Step 2 only: a planned session that was not done
+  // Not used yet (comes with programs): a planned session that was not done
   SKIPPED
 
   @@map("session_status")
@@ -119,7 +119,7 @@ model UserExercise {
 }
 
 // A workout, planned or done: the same row moves from PLANNED to IN_PROGRESS to DONE.
-// Step 1 only has free sessions; templateId and programSlotId come with step 2.
+// Free sessions only for now; templateId and programSlotId come with programs.
 model WorkoutSession {
   id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   // Display only, not unique. Filled by the server ("Workout Nov 27") when the front sends none

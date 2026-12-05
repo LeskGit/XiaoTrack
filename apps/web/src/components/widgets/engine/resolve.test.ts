@@ -20,7 +20,7 @@ const positionOf = (layout: readonly WidgetInstance[], id: string) =>
 const readingOrder = (layout: readonly WidgetInstance[]) =>
     sortReadingOrder(layout).map((widget) => widget.id);
 
-// Checks the three grid rules of the cadrage V2
+// Checks the three grid rules: inside the grid, no overlap, nothing floating
 const expectValidLayout = (layout: readonly WidgetInstance[]) => {
     layout.forEach((a, i) => {
         expect(isInsideGrid(a)).toBe(true);
@@ -101,7 +101,7 @@ describe('resolveLayout', () => {
     // A, B, C: full width widgets stacked in a column
     const column = [w('A', 0, 0), w('B', 0, 1), w('C', 0, 2)];
 
-    describe('reference examples (cadrage V2 §4.2)', () => {
+    describe('reference examples', () => {
         it.each([
             { name: 'A to y1 → B, A, C',             moved: 'A', target: { x: 0, y: 1 }, expected: ['B', 'A', 'C'] },
             { name: 'A to y2 → B, C, A',             moved: 'A', target: { x: 0, y: 2 }, expected: ['B', 'C', 'A'] },

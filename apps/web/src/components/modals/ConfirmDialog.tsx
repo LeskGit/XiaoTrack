@@ -12,7 +12,7 @@ type ConfirmDialogProps = {
     readonly onDecline: () => void;
 };
 
-// Shared buttons (index.css, charter §4). A dialog sits over a screen that already has its primary
+// Shared buttons. A dialog sits over a screen that already has its primary
 // action, so the confirm button is the flat accent, not the gradient.
 const declineButton = "btn btn-secondary";
 const confirmButton = "btn btn-accent";

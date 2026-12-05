@@ -25,7 +25,7 @@ export default function Login() {
         return null;
     }
 
-    // Already logged in, or just logged in by the form below: leave the page (decision C)
+    // Already logged in, or just logged in by the form below: leave the page
     if (status === AuthStatus.Authenticated) {
         return <Navigate to={from} replace />;
     }

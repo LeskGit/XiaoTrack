@@ -131,6 +131,8 @@ Adding a domain means a `features/x/` folder with its screen, `x.routes.ts` and 
 
 Key rules from `docs/coding-conventions.md`: English identifiers and English UI text (some French text remains as legacy); `type`, not `interface`; props are `readonly` and named `XxxProps`; one default-exported component per file; barrel `index.ts` files contain re-exports only; `@/` for cross-folder imports and relative paths for siblings; `app/` (assembly) → `layout/` (app shell) → `features/` (business code by domain) → `components/` (context-free UI) → `shared/` (no React components).
 
+**Comments never cite the design docs (owner's rule, 2026-12-05).** No `(cadrage V2 §3.1)`, `(archi §2.5)`, `(charter §3)`, `(conventions §7.4)`, `(decision B)`, `(V1)`, `step 2`, plan phase numbers or `docs/...` paths in code, CSS, Prisma schema or tests (test names included). They mean nothing to someone reading the code and go stale. Say the why in plain words, or write no comment. Pointing to code is fine (`see domainToneMap`, `index.css`).
+
 ## Repo notes
 
 - `.gitignore` excludes `package-lock.json`. Only `apps/api/package-lock.json` is tracked (committed before the rule). Don't force-add other lockfiles.

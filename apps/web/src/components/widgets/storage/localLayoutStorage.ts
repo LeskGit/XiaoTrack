@@ -4,7 +4,7 @@ import type { LayoutStorage } from "./layoutStorage";
 const STORAGE_KEY = "xiaotrack.dashboard.layout";
 
 /**
- * LayoutStorage backed by the browser's localStorage (V1).
+ * LayoutStorage backed by the browser's localStorage.
  * Async on purpose: same contract as the future API implementation.
  */
 export const localLayoutStorage: LayoutStorage = {
