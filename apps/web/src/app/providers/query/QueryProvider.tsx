@@ -7,7 +7,7 @@ type QueryProviderProps = {
     readonly children: ReactNode;
 };
 
-/** Gives the whole app access to the cache (useQuery, useMutation). */
+/** Gives the whole app access to the cache. */
 export default function QueryProvider({ children }: QueryProviderProps) {
     // Lazy initial state: createQueryClient runs once, on the first render, never again
     const [queryClient] = useState(createQueryClient);

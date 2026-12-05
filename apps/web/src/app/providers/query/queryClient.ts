@@ -9,7 +9,7 @@ export function createQueryClient(): QueryClient {
         defaultOptions: {
             queries: {
                 staleTime: 30_000,
-                // A refused request (4xx) gives the same answer again; network and server errors may not
+                // A refused request gives the same answer again; network and server errors may not
                 retry: (failureCount, error) => !isClientError(error) && failureCount < MAX_READ_RETRIES,
             },
         },
