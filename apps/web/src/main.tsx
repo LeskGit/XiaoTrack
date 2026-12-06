@@ -7,12 +7,14 @@ import { RouterProvider } from 'react-router-dom'
 import { router } from '@/app/routing/router'
 import { QueryProvider } from '@/app/providers/query'
 import { AuthProvider } from '@/features/auth'
+import { ToastViewport } from '@/components/toast'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
       <QueryProvider>
         <RouterProvider router={router} />
+        <ToastViewport />
       </QueryProvider>
     </AuthProvider>
   </StrictMode>
