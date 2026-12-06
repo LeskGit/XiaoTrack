@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { SetTargetsPayload, UpdateSetPayload } from '@xiaotrack/contracts';
 import { sessionSetsApi } from '../api/sessionSets.api';
-import { workoutsKeys } from './queryKeys';
+import { refreshSessions } from './refreshSessions';
 
 // Sets only exist inside a session, so every write refreshes the sessions.
 
@@ -10,7 +10,7 @@ export function useAddSet() {
     return useMutation({
         mutationFn: ({ sessionExerciseId, payload }: { sessionExerciseId: string; payload: SetTargetsPayload }) =>
             sessionSetsApi.add(sessionExerciseId, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -20,7 +20,7 @@ export function useUpdateSet() {
     return useMutation({
         mutationFn: ({ id, payload }: { id: string; payload: UpdateSetPayload }) =>
             sessionSetsApi.update(id, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -28,6 +28,6 @@ export function useRemoveSet() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: sessionSetsApi.remove,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }

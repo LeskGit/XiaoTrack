@@ -5,7 +5,7 @@ import type {
     UpdateSessionExercisePayload,
 } from '@xiaotrack/contracts';
 import { sessionExercisesApi } from '../api/sessionExercises.api';
-import { workoutsKeys } from './queryKeys';
+import { refreshSessions } from './refreshSessions';
 
 // These exercises only exist inside a session, so every write refreshes the sessions.
 
@@ -15,7 +15,7 @@ export function useAddSessionExercise() {
     return useMutation({
         mutationFn: ({ sessionId, payload }: { sessionId: string; payload: AddSessionExercisePayload }) =>
             sessionExercisesApi.add(sessionId, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -24,7 +24,7 @@ export function useReorderSessionExercises() {
     return useMutation({
         mutationFn: ({ sessionId, payload }: { sessionId: string; payload: ReorderSessionExercisesPayload }) =>
             sessionExercisesApi.reorder(sessionId, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -34,7 +34,7 @@ export function useUpdateSessionExercise() {
     return useMutation({
         mutationFn: ({ id, payload }: { id: string; payload: UpdateSessionExercisePayload }) =>
             sessionExercisesApi.update(id, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -42,6 +42,6 @@ export function useRemoveSessionExercise() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: sessionExercisesApi.remove,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }

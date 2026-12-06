@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { FinishSessionPayload, UpdateSessionPayload } from '@xiaotrack/contracts';
 import { sessionsApi } from '../api/sessions.api';
 import { workoutsKeys } from './queryKeys';
+import { refreshSessions } from './refreshSessions';
 
 /** Every session, undated drafts first then the most recent, with its exercise count. */
 export function useSessions() {
@@ -23,7 +24,7 @@ export function useCreateSession() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: sessionsApi.create,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -33,7 +34,7 @@ export function useUpdateSession() {
     return useMutation({
         mutationFn: ({ id, payload }: { id: string; payload: UpdateSessionPayload }) =>
             sessionsApi.update(id, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -41,7 +42,7 @@ export function useRemoveSession() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: sessionsApi.remove,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -49,7 +50,7 @@ export function useStartSession() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: sessionsApi.start,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -59,7 +60,7 @@ export function useFinishSession() {
     return useMutation({
         mutationFn: ({ id, payload }: { id: string; payload: FinishSessionPayload }) =>
             sessionsApi.finish(id, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
 
@@ -68,6 +69,6 @@ export function useReopenSession() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: sessionsApi.reopen,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutsKeys.sessions() }),
+        ...refreshSessions(queryClient),
     });
 }
