@@ -26,6 +26,40 @@ export const situationErrorMessages = {
     logout: {},
     sessionCheck: {},
     layoutSave: {},
+
+    // Workouts: one situation per write, so the logs say which action failed
+    sessionCreate: {},
+    sessionUpdate: {},
+    sessionRemove: {},
+    sessionStart: {
+        [ErrorKind.Conflict]: 'Another session is already in progress. Finish it before starting this one.',
+    },
+    sessionFinish: {},
+    sessionReopen: {},
+    sessionExerciseAdd: {
+        [ErrorKind.Conflict]: "Archived exercises can't be added to a session.",
+    },
+    sessionExerciseReorder: {
+        [ErrorKind.Validation]: "The order couldn't be saved. The session has changed, please try again.",
+    },
+    sessionExerciseUpdate: {},
+    sessionExerciseRemove: {},
+    setAdd: {},
+    setUpdate: {},
+    setRemove: {},
+    exerciseCreate: {},
+    exerciseUpdate: {
+        [ErrorKind.Forbidden]: "Provided exercises can't be edited.",
+        [ErrorKind.Conflict]: "The measure type can't change once the exercise is used in a session.",
+    },
+    exercisePreferences: {},
+
+    // Workouts reads: the message shown in place of the screen's content
+    sessionsFetch: {},
+    sessionFetch: {
+        [ErrorKind.NotFound]: "This session doesn't exist anymore.",
+    },
+    exercisesFetch: {},
 } as const satisfies Record<string, Partial<Record<ErrorKind, string>>>;
 
 /** The situations the app knows: getErrorMessage(error, 'lgoin') won't compile. */
