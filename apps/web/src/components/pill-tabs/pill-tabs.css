@@ -1,0 +1,40 @@
+@layer components {
+    .pill-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .pill-tab {
+        display: inline-flex;
+        align-items: center;
+        height: 2.5rem;
+        padding-inline: 1rem;
+        border-radius: 9999px;
+        background: var(--color-surface);
+        box-shadow: var(--shadow-card);
+        font-size: var(--text-label);
+        line-height: var(--text-label--line-height);
+        font-weight: 600;
+        color: var(--color-ink-soft);
+        text-decoration: none;
+        transition:
+            background-color var(--motion-fast) var(--ease-out-soft),
+            color var(--motion-fast) var(--ease-out-soft);
+    }
+
+    .pill-tab:hover {
+        color: var(--color-ink);
+    }
+
+    .pill-tab:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    .pill-tab[aria-current='page'] {
+        background: var(--color-accent-soft);
+        color: var(--color-accent-strong);
+        box-shadow: inset 0 0 0 1.5px var(--color-accent-line);
+    }
+}
