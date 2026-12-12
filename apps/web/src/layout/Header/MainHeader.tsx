@@ -38,7 +38,7 @@ export default function MainHeader() {
     const handleLogout = async () => {
         setIsLoggingOut(true);
         try {
-            // Success: the context switches to 'anonymous' and RequireAuth redirects to /login (nothing to reset)
+            // Success: the context switches to 'anonymous' and RequireAuth redirects to /login
             await logout();
         } catch (error) {
             // The cookie is still there, so we stay logged in and let the user retry
