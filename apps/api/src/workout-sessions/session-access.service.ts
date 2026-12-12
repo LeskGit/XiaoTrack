@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from "@nestjs/common
 import { PrismaService } from "../prisma/prisma.service";
 import { WorkoutSession } from "../generated/prisma/client";
 import { SessionStatus } from "../generated/prisma/enums";
-import { ALLOWED_STATUSES, SessionAction } from "./session-access.constants";
+import { ALLOWED_STATUSES, OTHER_SESSION_IN_PROGRESS, SessionAction } from "./session-access.constants";
 
 @Injectable()
 export class SessionAccessService {
@@ -55,6 +55,6 @@ export class SessionAccessService {
             select: { id: true },
         });
 
-        if (other) throw new ConflictException("Another session is already in progress");
+        if (other) throw new ConflictException(OTHER_SESSION_IN_PROGRESS);
     }
 }

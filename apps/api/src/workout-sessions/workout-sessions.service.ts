@@ -1,10 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
 import type { CreateSessionDto } from './dto/create-session.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import type { SessionDetail, SessionSummary, SessionView } from '@xiaotrack/contracts';
 import { SESSION_OMIT, TITLE_DATE_FORMAT } from './sessions.constants';
 import { SessionAccessService } from './session-access.service';
-import { SessionAction } from './session-access.constants';
+import { OTHER_SESSION_IN_PROGRESS, SessionAction } from './session-access.constants';
 import type { UpdateSessionDto } from './dto/update-session.dto';
 import type { FinishSessionDto } from './dto/finish-session.dto';
 import { SessionExerciseStatus, SessionStatus } from '../generated/prisma/enums';
@@ -58,11 +59,7 @@ export class WorkoutSessionsService {
         this.access.assertAllowed(session, SessionAction.Start);
         await this.access.assertNoOtherInProgress(userId, sessionId);
 
-        return this.prisma.workoutSession.update({
-            where: { id: sessionId },
-            data: { status: SessionStatus.IN_PROGRESS, startedAt: new Date() },
-            omit: SESSION_OMIT,
-        });
+        return this.setInProgress(sessionId, { startedAt: new Date() });
     }
 
     // PENDING exercises become SKIPPED; endedAt is only set the first time (a Reopen keeps it)
@@ -97,11 +94,7 @@ export class WorkoutSessionsService {
         this.access.assertAllowed(session, SessionAction.Reopen);
         await this.access.assertNoOtherInProgress(userId, sessionId);
 
-        return this.prisma.workoutSession.update({
-            where: { id: sessionId },
-            data: { status: SessionStatus.IN_PROGRESS },
-            omit: SESSION_OMIT,
-        });
+        return this.setInProgress(sessionId, {});
     }
 
     // The history list: one summary per session, not its exercises and sets (GET /sessions/:id has those)
@@ -141,6 +134,24 @@ export class WorkoutSessionsService {
         if (!session) throw new NotFoundException('Session not found');
 
         return { ...session, sessionExercises: session.sessionExercises.map(withSetViews) };
+    }
+
+    // Start and Reopen. The check before this gives the usual 409; the unique index catches
+    // two requests that passed it at the same moment
+    private async setInProgress(sessionId: string, data: Prisma.WorkoutSessionUpdateInput): Promise<SessionView> {
+        try {
+            // `return await`: without the await, the rejection would escape this try/catch
+            return await this.prisma.workoutSession.update({
+                where: { id: sessionId },
+                data: { ...data, status: SessionStatus.IN_PROGRESS },
+                omit: SESSION_OMIT,
+            });
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+                throw new ConflictException(OTHER_SESSION_IN_PROGRESS);
+            }
+            throw error;
+        }
     }
 
     // Filled by the server when the front sends no title : "Workout" + the planned day, or today

@@ -54,10 +54,14 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         setState({ status: AuthStatus.Anonymous });
     }, []);
 
+    const expireSession = useCallback(() => {
+        setState((current) => current.status === AuthStatus.Anonymous ? current : { status: AuthStatus.Anonymous })
+    }, []);
+
     // useMemo: a new object only when the state or an action changes, otherwise every consumer would re-render
     const value = useMemo<AuthContextValue>(
-        () => ({ ...state, login, register, logout }),
-        [state, login, register, logout],
+        () => ({ ...state, login, register, logout, expireSession }),
+        [state, login, register, logout, expireSession],
     );
     
     return <AuthContext value={value}>{children}</AuthContext>;

@@ -1,5 +1,7 @@
 import { SessionStatus } from "../generated/prisma/enums";
 
+// Sent by the service check and by the unique index that backs it
+export const OTHER_SESSION_IN_PROGRESS = "Another session is already in progress";
 
 // What the caller wants to do; each action maps to the statuses that allow it
 export const SessionAction = {

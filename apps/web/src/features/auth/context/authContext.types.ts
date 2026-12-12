@@ -20,6 +20,7 @@ export type AuthActions = {
     login: (credentials: Credentials) => Promise<void>;
     register: (payload: RegisterPayload) => Promise<void>;
     logout: () => Promise<void>;
+    expireSession: () => void;
 };
 
 /** What `useAuth()` returns. */

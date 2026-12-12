@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -145,6 +146,8 @@ model WorkoutSession {
 
   // Every query filters by owner ("my sessions", "my session in progress")
   @@index([ownerId, status])
+  // At most one session in progress per user: the database refuses the second one, even when two Starts arrive together
+  @@unique([ownerId], map: "workout_sessions_one_in_progress_per_owner", where: raw("status = 'IN_PROGRESS'"))
   @@map("workout_sessions")
 }
 
