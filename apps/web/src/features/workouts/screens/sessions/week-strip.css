@@ -1,0 +1,68 @@
+@layer components {
+    .week-strip {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.25rem;
+    }
+
+    .week-day {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.75rem 0;
+        border-radius: 9999px;
+    }
+
+    .week-day.is-today {
+        background: var(--color-accent-soft);
+        box-shadow: inset 0 0 0 1.5px var(--color-accent-line);
+    }
+
+    .week-day-weekday {
+        font-size: var(--text-caption);
+        font-weight: 600;
+        color: var(--color-ink-muted);
+    }
+
+    .week-day-number {
+        font-size: var(--text-title);
+        font-weight: 700;
+        color: var(--color-ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .week-day.is-today .week-day-weekday,
+    .week-day.is-today .week-day-number {
+        color: var(--color-accent-strong);
+    }
+
+    /* One dot per day, coloured by the strongest status of its sessions (see buildWeek) */
+    .week-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        box-sizing: border-box;
+    }
+
+    .week-dot[data-mark='DONE'] {
+        background: var(--color-success);
+    }
+
+    .week-dot[data-mark='IN_PROGRESS'] {
+        background: var(--color-warning);
+    }
+
+    .week-dot[data-mark='PLANNED'] {
+        border: 1.5px solid var(--color-line-strong);
+    }
+
+    .week-day.is-today .week-dot[data-mark='PLANNED'] {
+        border-color: var(--color-accent);
+    }
+
+    /* Keeps its room, so every column has the same height */
+    .week-dot[data-mark='NONE'] {
+        visibility: hidden;
+    }
+}

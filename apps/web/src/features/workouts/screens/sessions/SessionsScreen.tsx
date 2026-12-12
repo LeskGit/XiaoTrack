@@ -1,15 +1,17 @@
 import { getErrorMessage } from '@/shared/errors';
 import { useSessions } from '../../queries/sessions.queries';
+import { buildWeek } from '../../utils/buildWeek';
 import { groupSessions } from '../../utils/groupSessions';
 import DoneRow from './DoneRow';
 import LiveSessionCard from './LiveSessionCard';
 import PlannedRow from './PlannedRow';
 import SessionsSkeleton from './SessionsSkeleton';
+import WeekStrip from './WeekStrip';
 import './session-list.css';
 
 export default function SessionsScreen() {
-    // dataUpdatedAt = when the list was last fetched: the "now" of the live duration,
-    // so rendering stays pure (no Date.now()) and the minutes move on with each refetch
+    // dataUpdatedAt = when the list was last fetched: the "now" of the week and of the live duration,
+    // so rendering stays pure (no Date.now()) and both move on together with each refetch
     const { data: sessions, isPending, error, refetch, isFetching, dataUpdatedAt } = useSessions();
 
     if (isPending) return <SessionsSkeleton />;
@@ -25,19 +27,25 @@ export default function SessionsScreen() {
         );
     }
 
+    const week = buildWeek(dataUpdatedAt, sessions);
     const { live, upNext, done } = groupSessions(sessions);
 
     // Checked after grouping: a list of skipped sessions only would show nothing either
     if (!live && upNext.length === 0 && done.length === 0) {
         return (
-            <div className="session-card px-5 py-10 text-center">
-                <h2 className="text-heading font-semibold text-ink">No sessions yet</h2>
+            <div className="flex flex-col gap-6">
+                <WeekStrip days={week} />
+                <div className="session-card px-5 py-10 text-center">
+                    <h2 className="text-heading font-semibold text-ink">No sessions yet</h2>
+                </div>
             </div>
         );
     }
 
     return (
         <div className="flex flex-col gap-6">
+            <WeekStrip days={week} />
+
             {live && <LiveSessionCard session={live} now={dataUpdatedAt} />}
 
             {upNext.length > 0 && (

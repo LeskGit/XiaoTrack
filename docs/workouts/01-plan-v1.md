@@ -198,7 +198,7 @@ Le détail de ces phases est dans l'historique git (`git log -- docs/workouts/01
 
 1. ✅ **Les fonctions pures** (tests Vitest) : `toDayKey` dans `shared/utils/dates.ts` (réutilisable par tous les domaines), `sessionDayKey` et `groupSessions` dans `features/workouts/utils/`.
 2. ✅ **La liste** : `SessionsScreen` (squelette, erreur avec Retry, état vide, sections), `LiveSessionCard`, `PlannedRow` / `DoneRow` (bloc `SessionDate` partagé), `FeelingGauge`, `Skeleton` générique (`components/skeleton`), `workouts.paths.ts`. Les outils de temps génériques (`formatDayLabel`, `minutesBetween`, `formatDuration`) sont dans `shared/utils/dates.ts` ; seul `sessionDayKey` reste dans `features/workouts/utils/sessionTime.ts`. Le « maintenant » de la durée en direct est `dataUpdatedAt` (heure du dernier fetch) : le rendu reste pur. `workouts.labels.ts` est reporté à l'étape 3.
-3. **La bande semaine** : `buildWeek` (pure, testée) et `WeekStrip`. Même partage.
+3. ✅ **La bande semaine** : `buildWeek(now, sessions)` (pure, testée : lundi → dimanche, piège du dimanche de `getDay()`, jours fabriqués par le constructeur `Date` et pas en millisecondes) et `WeekStrip` (le point de chaque jour en `data-mark`, une phrase lue par jour pour les lecteurs d'écran). `workouts.labels.ts` nomme les statuts. La bande et la carte en cours partagent le même « maintenant » (`dataUpdatedAt`).
 4. **La création** : `NewSessionDialog` (formulaire contrôlé, dates rapides en `aria-pressed`, mutation, navigation). Même partage.
 5. **Vérification** : build, lint, tests, puis le parcours dans le navigateur (créer → écran de la séance → retour → dans la liste).
 
