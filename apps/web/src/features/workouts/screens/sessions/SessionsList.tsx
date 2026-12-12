@@ -17,16 +17,30 @@ export default function SessionsList() {
 
     if (isPending) return <SessionsSkeleton />;
 
-    if (error) {
+    const retryButton = (
+        <button type="button" className="btn btn-secondary" disabled={isFetching} onClick={() => void refetch()}>
+            Retry
+        </button>
+    );
+
+    // A failed refetch keeps the last list in `data` and also sets `error`:
+    // the error takes the whole screen only when there is nothing to show
+    if (!sessions) {
         return (
             <div className="session-card flex flex-col items-start gap-3 p-5">
                 <p className="text-body text-danger">{getErrorMessage(error, 'sessionsFetch')}</p>
-                <button type="button" className="btn btn-secondary" disabled={isFetching} onClick={() => void refetch()}>
-                    Retry
-                </button>
+                {retryButton}
             </div>
         );
     }
+
+    // Otherwise the list stays, with the error above it
+    const refreshError = error && (
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-md bg-danger-soft px-4 py-2.5">
+            <p className="text-label text-danger-strong">{getErrorMessage(error, 'sessionsFetch')}</p>
+            {retryButton}
+        </div>
+    );
 
     const week = buildWeek(dataUpdatedAt, sessions);
     const { live, upNext, done } = groupSessions(sessions);
@@ -35,6 +49,7 @@ export default function SessionsList() {
     if (!live && upNext.length === 0 && done.length === 0) {
         return (
             <div className="flex flex-col gap-6">
+                {refreshError}
                 <WeekStrip days={week} />
                 <div className="session-card px-5 py-10 text-center">
                     <h2 className="text-heading font-semibold text-ink">No sessions yet</h2>
@@ -45,6 +60,7 @@ export default function SessionsList() {
 
     return (
         <div className="flex flex-col gap-6">
+            {refreshError}
             <WeekStrip days={week} />
 
             {live && <LiveSessionCard session={live} now={dataUpdatedAt} />}
