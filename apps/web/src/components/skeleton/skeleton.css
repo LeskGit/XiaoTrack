@@ -1,0 +1,16 @@
+@layer components {
+    /* Height and width are defaults: Tailwind utilities in className win over this layer */
+    .skeleton {
+        display: block;
+        height: 0.75rem;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, var(--color-canvas) 25%, var(--color-line) 50%, var(--color-canvas) 75%);
+        background-size: 200% 100%;
+        animation: skeleton-bar-shine 1.4s linear infinite;
+    }
+
+    @keyframes skeleton-bar-shine {
+        from { background-position: 100% 0; }
+        to { background-position: -100% 0; }
+    }
+}

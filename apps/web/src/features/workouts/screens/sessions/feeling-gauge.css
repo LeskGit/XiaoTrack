@@ -1,0 +1,19 @@
+@layer components {
+    .feeling-gauge {
+        display: flex;
+        flex-shrink: 0;
+        gap: 2px;
+        width: 3.75rem;
+    }
+
+    .feeling-gauge span {
+        flex: 1;
+        height: 6px;
+        border-radius: 9999px;
+        background: var(--color-line);
+    }
+
+    .feeling-gauge span.is-on {
+        background: var(--color-accent);
+    }
+}

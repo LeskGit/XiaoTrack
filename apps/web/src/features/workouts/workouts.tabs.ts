@@ -1,5 +1,5 @@
 import type { PillTab } from '@/components/pill-tabs';
-import { MainDomain } from '@/shared/types';
+import { exercisesPath, workoutsPath } from './workouts.paths';
 
 export const WorkoutsTab = {
     Sessions: 'sessions',
@@ -14,6 +14,6 @@ export type WorkoutsTabHandle = {
 };
 
 export const workoutsTabs = [
-    { id: WorkoutsTab.Sessions, label: 'Sessions', to: `/${MainDomain.DomainWorkouts}` },
-    { id: WorkoutsTab.Exercises, label: 'Exercises', to: `/${MainDomain.DomainWorkouts}/exercises` },
+    { id: WorkoutsTab.Sessions, label: 'Sessions', to: workoutsPath },
+    { id: WorkoutsTab.Exercises, label: 'Exercises', to: exercisesPath },
 ] as const satisfies ReadonlyArray<PillTab>;
