@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/session-exercises/{{sessionExerciseId}}"
+method: DELETE
+order: 4000

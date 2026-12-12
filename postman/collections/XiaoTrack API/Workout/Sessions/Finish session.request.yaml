@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{sessionId}}/finish"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "feeling": 8,
+      "notes": "Good one"
+    }
+order: 6000

@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/exercises/{{exerciseId}}/preferences"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "state": "FAVORITE",
+      "defaultRestSeconds": 120
+    }
+order: 4000

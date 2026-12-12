@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/session-sets/{{setId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "targetReps": 8,
+      "targetRepsMax": 12
+    }
+order: 2000

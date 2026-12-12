@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/exercises/{{exerciseId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Incline bench press"
+    }
+order: 3000

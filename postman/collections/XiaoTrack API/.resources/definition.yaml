@@ -1,0 +1,12 @@
+$kind: collection
+description: |-
+  One request per API route, grouped by resource.
+
+  Import this collection and `xiaotrack-local.postman_environment.json`, select the `XiaoTrack - local` environment, fill `email` / `password` (and `displayName` to register), then Login: Postman keeps the `access_token` cookie and sends it with the next requests.
+
+  Ids are kept automatically: List / Create exercise set `exerciseId`, Create session sets `sessionId`, Add exercise to session sets `sessionExerciseId` and `setId`, Add set sets `setId`.
+variables:
+  exerciseId: ""
+  sessionId: ""
+  sessionExerciseId: ""
+  setId: ""

@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{sessionId}}/start"
+method: POST
+order: 5000

@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: 3475cb5c-83d4-49b9-bd36-ce29439a6a7f
+
+localResources:
+  collections:
+    - ../apps/api/postman/xiaotrack-api.postman_collection.json
+  environments:
+    - ../apps/api/postman/xiaotrack-local.postman_environment.json
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/XiaoTrack API: 55faba8f-d5ad-4208-b5e0-19401d354ee6

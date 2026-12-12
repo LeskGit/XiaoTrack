@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/session-exercises/{{sessionExerciseId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "restSeconds": 120,
+      "instructions": "Slow on the way down"
+    }
+order: 3000
