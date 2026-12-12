@@ -22,7 +22,7 @@ button{font:inherit}
 .seg{flex:1;height:28px;padding:0;border:0;background:none;display:flex;align-items:center;cursor:pointer}
 .seg span{display:block;width:100%;height:4px;border-radius:9999px;background:var(--line-strong);transition:background-color 250ms}
 .seg.is-done span{background:var(--success)}
-.seg.is-cur span{background:var(--ink)}
+.seg.is-cur span{background:var(--accent)}
 .sets{border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden}
 .set{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:64px;padding:0 10px 0 18px}
 .set + .set,.edit + .set{border-top:1px solid var(--line)}
@@ -40,14 +40,16 @@ button{font:inherit}
 .round{width:52px;height:52px;flex-shrink:0;border-radius:9999px;border:0;background:var(--surface);box-shadow:var(--shadow-float);display:grid;place-items:center;color:var(--ink);cursor:pointer}
 .round:disabled{color:var(--line-strong);cursor:default}
 .pill{flex:1;height:52px;border-radius:9999px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:white;cursor:pointer}
-.focus{position:absolute;inset:0;background:var(--ink);color:var(--surface);display:flex;flex-direction:column}
-.f-mut{color:color-mix(in oklch, var(--surface) 58%, transparent)}
-.f-btn{height:48px;padding:0 22px;border-radius:9999px;border:0;background:color-mix(in oklch, var(--surface) 12%, transparent);color:var(--surface);font-size:15px;font-weight:600;cursor:pointer}
-.f-pm{width:52px;height:52px;border-radius:9999px;border:0;background:color-mix(in oklch, var(--surface) 12%, transparent);color:var(--surface);font-size:24px;cursor:pointer}
+.focus{position:absolute;inset:0;background:var(--canvas);color:var(--ink);display:flex;flex-direction:column}
+.f-mut{color:var(--ink-muted)}
+.f-btn{height:48px;padding:0 22px;border-radius:9999px;border:0;background:var(--surface);box-shadow:var(--shadow-card);color:var(--ink-soft);font-size:15px;font-weight:600;cursor:pointer}
+.f-btn.is-plain{background:none;box-shadow:none}
+.f-btn.is-accent{background:var(--accent);color:white;box-shadow:none}
+.f-pm{width:52px;height:52px;border-radius:9999px;border:0;background:var(--surface);box-shadow:var(--shadow-card);color:var(--ink-soft);font-size:24px;cursor:pointer}
 .f-big{font-size:84px;font-weight:600;line-height:1;letter-spacing:-0.04em;font-variant-numeric:tabular-nums}
-.f-dot{width:8px;height:8px;border-radius:50%;background:color-mix(in oklch, var(--surface) 22%, transparent)}
+.f-dot{width:8px;height:8px;border-radius:50%;background:var(--line-strong)}
 .f-dot.is-done{background:var(--success)}
-.f-dot.is-cur{background:var(--surface)}
+.f-dot.is-cur{background:var(--accent)}
 </style>
 </helmet>
 <div class="xt-canvas" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; font-family: var(--font-sans);">
@@ -133,7 +135,7 @@ button{font:inherit}
             <sc-for list="{{focus.dots}}" as="d" hint-placeholder-count="3"><span class="{{d.cls}}"></span></sc-for>
           </div>
         </div>
-        <button class="icon-btn" style="color: var(--surface);" onClick="{{exitFocus}}" aria-label="Leave focus mode">
+        <button class="icon-btn" onClick="{{exitFocus}}" aria-label="Leave focus mode">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
         </button>
       </div>
@@ -142,8 +144,8 @@ button{font:inherit}
         <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 24px 40px;">
           <div style="position: relative; width: 260px; height: 260px;">
             <svg width="260" height="260" viewBox="0 0 260 260" role="img" aria-label="{{focus.restLabel}}">
-              <circle cx="130" cy="130" r="116" fill="none" stroke="color-mix(in oklch, var(--surface) 12%, transparent)" stroke-width="8"></circle>
-              <circle cx="130" cy="130" r="116" fill="none" stroke="var(--accent-line)" stroke-width="8" stroke-linecap="round" stroke-dasharray="729" stroke-dashoffset="{{focus.offset}}" transform="rotate(-90 130 130)" style="transition: stroke-dashoffset 1s linear;"></circle>
+              <circle cx="130" cy="130" r="116" fill="none" stroke="var(--line)" stroke-width="8"></circle>
+              <circle cx="130" cy="130" r="116" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="729" stroke-dashoffset="{{focus.offset}}" transform="rotate(-90 130 130)" style="transition: stroke-dashoffset 1s linear;"></circle>
             </svg>
             <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;">
               <span class="f-big" style="font-size: 72px;">{{focus.time}}</span>
@@ -156,7 +158,7 @@ button{font:inherit}
           </div>
           <div style="display: flex; gap: 10px;">
             <button class="f-btn" onClick="{{focus.more}}">+30 s</button>
-            <button class="f-btn" style="background: var(--surface); color: var(--ink);" onClick="{{focus.go}}">Start now</button>
+            <button class="f-btn is-accent" onClick="{{focus.go}}">Start now</button>
           </div>
         </div>
       </sc-if>
@@ -187,7 +189,7 @@ button{font:inherit}
           </div>
           <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px;">
             <button class="pill bg-brand" style="width: 100%; flex: none; height: 60px; font-size: 17px; box-shadow: var(--shadow-brand);" onClick="{{focus.log}}">Done</button>
-            <button class="f-btn" style="background: none;" onClick="{{focus.skip}}">Skip set</button>
+            <button class="f-btn is-plain" onClick="{{focus.skip}}">Skip set</button>
           </div>
         </div>
       </sc-if>
@@ -199,7 +201,7 @@ button{font:inherit}
           </span>
           <p style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">Every set is done</p>
           <a href="workouts-session-finish.dc.html" class="pill bg-brand" style="width: 100%; flex: none; height: 60px; box-shadow: var(--shadow-brand);">Finish session</a>
-          <button class="f-btn" style="background: none;" onClick="{{exitFocus}}">Back to the list</button>
+          <button class="f-btn is-plain" onClick="{{exitFocus}}">Back to the list</button>
         </div>
       </sc-if>
     </section>

@@ -51,7 +51,7 @@ Les fichiers `.dc.html` ne s'ouvrent pas seuls dans un navigateur : ils ont beso
 - Pas de texte d'aide : l'écran doit s'expliquer seul. Une info n'est jamais dite deux fois (le statut vient de la section ou de la couleur, pas d'un badge en plus).
 - Les chiffres sont dessinés : anneau = séries faites, pastilles = séries (pointillés tant qu'elles sont à faire, vert objectif atteint, ambre en dessous), mini-barres sur une bande « objectif », jauge de ressenti en 10 segments, bande semaine avec un point par séance.
 - Style « épuré, moderne » : pas de barre d'en-tête, grand titre (30 px téléphone, 34 px desktop), cartes sans bordure posées sur le fond, champs et boutons en pilule, un seul bouton dégradé par écran (flottant en bas sur téléphone).
-- Sélection : noire sur téléphone, indigo (accent) sur desktop. À harmoniser.
+- Sélection : indigo partout (fond `accent-soft`, texte `accent-strong`, liseré `accent-line`, comme `PillTabs`). Un choix fort (note de ressenti, bouton radio) prend l'`accent` plein. Aucun aplat `ink` : le mode focus est lui aussi sur le fond clair (tranché le 2026-12-12).
 
 **Séance en cours**
 - Vue d'ensemble : une carte par exercice avec ses séries prévues en pastilles. Poignée pour réordonner (`PATCH /sessions/:id/exercises/order`, permis en cours de séance, cadrage §4.4).
@@ -64,6 +64,5 @@ Les fichiers `.dc.html` ne s'ouvrent pas seuls dans un navigateur : ils ont beso
 
 ## Encore à faire avant de coder
 
-- Mettre à jour la [charte](../charte-graphique.md) : grands titres et grands chiffres hors de l'échelle actuelle, arrondis en pilule, couleur de sélection, cadre sans en-tête.
-- Trancher la couleur de sélection (noir ou indigo) pour téléphone et desktop.
+- Mettre à jour la [charte](../charte-graphique.md) : grands titres et grands chiffres hors de l'échelle actuelle, arrondis en pilule, cadre sans en-tête.
 - Décider du nouveau cadre desktop (`MainLayout`).

@@ -32,19 +32,19 @@ textarea.m-field, textarea.m-field-soft { height: auto; min-height: 96px; paddin
 /* Segmented control: soft track, the picked option lifts */
 .m-seg { display: flex; padding: 4px; border-radius: 9999px; background: var(--line); gap: 2px; }
 .m-seg button { flex: 1; height: 40px; border: 0; border-radius: 9999px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-soft); cursor: pointer; }
-.m-seg button.is-on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); }
+.m-seg button.is-on { background: var(--surface); color: var(--accent-strong); box-shadow: var(--shadow-card); }
 
-/* Filter chips: the picked one turns ink */
+/* Filter chips: the picked one turns accent, like the app's PillTabs */
 .m-chips { display: flex; gap: 6px; overflow-x: auto; }
 .m-chip { height: 36px; padding: 0 14px; flex-shrink: 0; border: 0; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-card); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-soft); cursor: pointer; white-space: nowrap; }
-.m-chip.is-on { background: var(--ink); color: var(--surface); box-shadow: none; }
+.m-chip.is-on { background: var(--accent-soft); color: var(--accent-strong); box-shadow: inset 0 0 0 1.5px var(--accent-line); }
 
 /* Buttons */
 .m-dock { position: absolute; left: 16px; right: 16px; bottom: 20px; display: flex; align-items: center; gap: 10px; }
 .m-cta { flex: 1; height: 54px; border: 0; border-radius: 9999px; display: flex; align-items: center; justify-content: center; gap: 8px; background-image: var(--brand-gradient); box-shadow: var(--shadow-brand); color: white; font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .m-ghost { height: 54px; padding: 0 20px; border: 0; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-float); display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink-soft); text-decoration: none; cursor: pointer; }
 .m-pill { height: 40px; padding: 0 16px; border: 0; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-card); display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-soft); text-decoration: none; cursor: pointer; }
-.m-pill.is-on { background: var(--ink); color: var(--surface); box-shadow: none; }
+.m-pill.is-on { background: var(--accent-soft); color: var(--accent-strong); box-shadow: inset 0 0 0 1.5px var(--accent-line); }
 .m-text { height: 40px; padding: 0 4px; border: 0; background: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-soft); text-decoration: none; cursor: pointer; }
 
 /* Stepper and tick */
@@ -84,8 +84,5 @@ textarea.m-field, textarea.m-field-soft { height: auto; min-height: 96px; paddin
 .d-dialog .m-field { background: var(--canvas); box-shadow: none; }
 .d-ghost-block { border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-card); }
 
-/* Desktop picks in accent, not ink (2026-11-30): chips, pills and segmented options inside the desktop shell and its dialogs */
+/* Picks are accent on phone and desktop alike (2026-12-12): no ink fills */
 .m-pill.is-accent { background: var(--accent); color: white; box-shadow: none; }
-.d-page .m-chip.is-on, .d-dialog .m-chip.is-on,
-.d-page .m-pill.is-on, .d-dialog .m-pill.is-on { background: var(--accent-soft); color: var(--accent-strong); box-shadow: inset 0 0 0 1.5px var(--accent-line); }
-.d-page .m-seg button.is-on, .d-dialog .m-seg button.is-on { color: var(--accent-strong); }

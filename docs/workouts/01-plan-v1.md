@@ -1,7 +1,7 @@
 # Workouts — Plan de développement, étape 1 (séances libres)
 
 > **Pour qui** : toi, clavier en main. **Spec de référence** : [`00-cadrage-v1.md`](00-cadrage-v1.md) (les renvois `§` sans autre précision pointent vers lui). **Modèle** : [`mcd-v1.md`](mcd-v1.md). **Architecture du front** : [`02-architecture-front.md`](02-architecture-front.md) (renvois `archi §`).
-> **État au 2026-12-05** : phases 0 à 4 **terminées** (base, API Exercises, API Sessions, migration vers `features/`, contrats partagés). Phases 3 à 11 réécrites le 2026-12-03 d'après l'architecture du front ; elles remplacent les anciennes phases 3 à 6.
+> **État au 2026-12-12** : phases 0 à 5 **terminées** (base, API Exercises, API Sessions, migration vers `features/`, contrats partagés, socle front). Prochaine : phase 6. Phases 3 à 11 réécrites le 2026-12-03 d'après l'architecture du front ; elles remplacent les anciennes phases 3 à 6.
 > **Règle d'or** : chaque étape laisse une app **qui compile et qui tourne**. Ne passe à l'étape suivante que quand le « Terminé quand » est vrai. Un commit par étape.
 > **Pas de corrigé** : chaque étape dit *quoi* faire, *où*, *quel piège* éviter et *comment savoir que c'est fini*. Le *comment* est à toi.
 > **Qui écrit quoi** (règle de `CLAUDE.md`) : tu codes la logique. Le rangement (déplacements de fichiers, imports), la configuration du monorepo, le balisage et le style peuvent être écrits par Claude ; ces étapes sont marquées **[rangement]** ou **[config]**.
@@ -17,7 +17,7 @@ PHASE 2  ─ API Sessions             CRUD, transitions, exercices et séries   
    │
 PHASE 3  ─ Migration features/      pages/ → features/, routes → app/routing, children        ✅
 PHASE 4  ─ Contrats                 packages/contracts, exerciseCount, API annotée            ✅
-PHASE 5  ─ Socle front Workouts     Query, appels API, hooks, toasts, routes et layout
+PHASE 5  ─ Socle front Workouts     Query, appels API, hooks, toasts, routes et layout        ✅
 PHASE 6  ─ Liste et création        liste des séances, nouvelle séance
 PHASE 7  ─ Séance planifiée         aiguillage, préparation, sélecteur, Start
 PHASE 8  ─ Séance en cours          panneau, saisie du réalisé, Skip / Done, Finish
@@ -169,6 +169,10 @@ Le détail de ces phases est dans l'historique git (`git log -- docs/workouts/01
 - **Piège** : l'onglet Sessions doit rester actif sur `/workouts/sessions/:id`.
 - **Terminé quand** : on passe d'un onglet à l'autre ; `/workouts/sessions/<un vrai id>` affiche le titre brut de la séance via `useSession`.
 
+**Fait le 2026-12-06, complété le 2026-12-12.**
+- 5.1 à 5.5 livrés le 2026-12-05 et le 2026-12-06 (un commit par étape). Ajouts en route : `refreshSessions`, qui invalide `['sessions']` après chaque écriture, qu'elle réussisse ou échoue ; un `toastStore` hors de React, suivi par `useSyncExternalStore` ; les onglets portés par `handle.tab` des routes enfants.
+- Le piège 401 de 5.1 manquait : il a été corrigé le 2026-12-12 (`e6187a2`). `createQueryClient(onUnauthorized)` branche `QueryCache` et `MutationCache`, et un 401 appelle `expireSession` de l'auth. Le même commit vide le cache quand l'auth passe en non connecté (sinon le compte suivant voyait les données du précédent), et ajoute un index unique partiel en base : au plus une séance `IN_PROGRESS` par utilisateur, même si deux Start arrivent ensemble.
+
 ---
 
 ## Phase 6 — La liste des séances et la création
@@ -179,6 +183,24 @@ Le détail de ces phases est dans l'historique git (`git log -- docs/workouts/01
   - en cas d'erreur, la fenêtre reste ouverte avec le message (archi §4.5) ;
   - les libellés de statut viennent de `workouts.labels.ts`.
 - **Terminé quand** : créer une séance ouvre son écran, et en revenant elle est dans la liste sans recharger la page.
+
+### Décisions de conception (2026-12-12)
+
+- **Pas d'anneau « séries faites »** en V1 : `SessionSummary` n'a pas le nombre de séries. La carte en cours montre Live · durée · titre · Resume ; Done montre la durée et la jauge de ressenti.
+- **Bande semaine calendaire**, du lundi au dimanche.
+- **Jour d'une séance** : le jour local de `startedAt`, sinon `scheduledDate`, sinon aucun. Une fois commencée, c'est le jour réel qui compte : la bande et Done montrent ce qui a été fait, pas ce qui était prévu. Plusieurs séances le même jour : en cours > faite > prévue pour choisir le point.
+- **Le formulaire repart de zéro** grâce à une `key` qui change à chaque ouverture : `Modal` reste monté et anime sa fermeture.
+- **Date par défaut : Today.**
+- **« Live · N min » figé au rendu**, mis à jour par les refetch, sans minuterie.
+- Maquettes : la sélection est en indigo partout, plus d'aplat noir (README des maquettes).
+
+### Étapes
+
+1. ✅ **Les fonctions pures** (tests Vitest) : `toDayKey` dans `shared/utils/dates.ts` (réutilisable par tous les domaines), `sessionDayKey` et `groupSessions` dans `features/workouts/utils/`.
+2. **La liste** : `SessionsScreen` (squelette, erreur avec Retry, sections), `LiveSessionCard`, `SessionRow`, `workouts.labels.ts`, `formatDuration`. Logique : toi ; balisage et style : Claude.
+3. **La bande semaine** : `buildWeek` (pure, testée) et `WeekStrip`. Même partage.
+4. **La création** : `NewSessionDialog` (formulaire contrôlé, dates rapides en `aria-pressed`, mutation, navigation). Même partage.
+5. **Vérification** : build, lint, tests, puis le parcours dans le navigateur (créer → écran de la séance → retour → dans la liste).
 
 ## Phase 7 — La séance planifiée
 
