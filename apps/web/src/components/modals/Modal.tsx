@@ -12,7 +12,12 @@ export default function Modal({isOpen, onClose, title, children, placement = "ce
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!dialog) return;
-        if (isOpen && !dialog.open) dialog.showModal();
+        if (isOpen && !dialog.open) {
+            dialog.showModal();
+            // showModal() moves the focus itself, after React's autoFocus has run, and React never
+            // writes the autofocus attribute the browser would follow: the content marks its field instead
+            dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+        }
         if (!isOpen && dialog.open) dialog.close();
     }, [isOpen])
 

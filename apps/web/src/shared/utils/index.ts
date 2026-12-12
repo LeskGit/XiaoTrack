@@ -1,5 +1,5 @@
 export { prefersReducedMotion } from './motion'
 export { findScrollParent, startAutoScroll } from './autoScroll'
 export type { AutoScroll } from './autoScroll'
-export { formatDayLabel, formatDuration, minutesBetween, toDayKey } from './dates'
+export { addDays, formatDayLabel, formatDuration, fromDayKey, minutesBetween, toDayKey } from './dates'
 export type { DayKey, DayLabel } from './dates'

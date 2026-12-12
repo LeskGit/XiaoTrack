@@ -1,74 +1,15 @@
-import { getErrorMessage } from '@/shared/errors';
-import { useSessions } from '../../queries/sessions.queries';
-import { buildWeek } from '../../utils/buildWeek';
-import { groupSessions } from '../../utils/groupSessions';
-import DoneRow from './DoneRow';
-import LiveSessionCard from './LiveSessionCard';
-import PlannedRow from './PlannedRow';
-import SessionsSkeleton from './SessionsSkeleton';
-import WeekStrip from './WeekStrip';
-import './session-list.css';
+import NewSessionButton from './NewSessionButton';
+import SessionsList from './SessionsList';
 
+/** The sessions tab: its main action above the list. */
 export default function SessionsScreen() {
-    // dataUpdatedAt = when the list was last fetched: the "now" of the week and of the live duration,
-    // so rendering stays pure (no Date.now()) and both move on together with each refetch
-    const { data: sessions, isPending, error, refetch, isFetching, dataUpdatedAt } = useSessions();
-
-    if (isPending) return <SessionsSkeleton />;
-
-    if (error) {
-        return (
-            <div className="session-card flex flex-col items-start gap-3 p-5">
-                <p className="text-body text-danger">{getErrorMessage(error, 'sessionsFetch')}</p>
-                <button type="button" className="btn btn-secondary" disabled={isFetching} onClick={() => void refetch()}>
-                    Retry
-                </button>
-            </div>
-        );
-    }
-
-    const week = buildWeek(dataUpdatedAt, sessions);
-    const { live, upNext, done } = groupSessions(sessions);
-
-    // Checked after grouping: a list of skipped sessions only would show nothing either
-    if (!live && upNext.length === 0 && done.length === 0) {
-        return (
-            <div className="flex flex-col gap-6">
-                <WeekStrip days={week} />
-                <div className="session-card px-5 py-10 text-center">
-                    <h2 className="text-heading font-semibold text-ink">No sessions yet</h2>
-                </div>
-            </div>
-        );
-    }
-
     return (
         <div className="flex flex-col gap-6">
-            <WeekStrip days={week} />
-
-            {live && <LiveSessionCard session={live} now={dataUpdatedAt} />}
-
-            {upNext.length > 0 && (
-                <section className="flex flex-col gap-2.5" aria-labelledby="sessions-up-next">
-                    <h2 id="sessions-up-next" className="px-2 text-caption font-semibold uppercase tracking-wider text-ink-muted">
-                        Up next
-                    </h2>
-                    <div className="session-card">
-                        {upNext.map((session) => <PlannedRow key={session.id} session={session} />)}
-                    </div>
-                </section>
-            )}
-
-            {done.length > 0 && (
-                <section className="flex flex-col gap-2.5" aria-labelledby="sessions-done">
-                    <h2 id="sessions-done" className="px-2 text-caption font-semibold uppercase tracking-wider text-ink-muted">
-                        Done
-                    </h2>
-                    <div className="session-card">
-                        {done.map((session) => <DoneRow key={session.id} session={session} />)}
-                    </div>
-                </section>
-            )}
+            {/* Outside the list: creating stays possible while it loads or fails */}
+            <div className="flex justify-end">
+                <NewSessionButton />
+            </div>
+            <SessionsList />
         </div>
     );
 }

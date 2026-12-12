@@ -1,5 +1,5 @@
 import { SessionStatus, type Jsonify, type SessionSummary } from '@xiaotrack/contracts';
-import { toDayKey, type DayKey } from '@/shared/utils';
+import { addDays, toDayKey, type DayKey } from '@/shared/utils';
 import { sessionDayKey } from './sessionTime';
 
 type WeekSession = Pick<Jsonify<SessionSummary>, 'status' | 'scheduledDate' | 'startedAt'>;
@@ -30,10 +30,7 @@ export function buildWeek(now: number, sessions: readonly WeekSession[]): WeekDa
     const marks = strongestMarkPerDay(sessions);
 
     return Array.from({ length: 7 }, (_, index) => {
-        // Built from the local date parts: the Date constructor rolls over months and years,
-        // and unlike adding 24 h in milliseconds it cannot slip a day on a daylight saving change
-        const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysSinceMonday + index);
-        const key = toDayKey(date);
+        const key = toDayKey(addDays(today, index - daysSinceMonday));
         return { key, isToday: key === todayKey, mark: marks.get(key) ?? null };
     });
 }

@@ -16,12 +16,25 @@ export type DayLabel = {
 
 const weekdayFormat = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
 
+/**
+ * Local midnight of the day `days` after `date` (negative = before).
+ * Through the Date constructor, which rolls over months and years; adding 24 h in milliseconds
+ * would slip a day on a daylight saving change, when a day lasts 23 or 25 hours.
+ */
+export function addDays(date: Date, days: number): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+/** '2026-11-30' → local midnight of 30 November: formatted in the same zone, the day cannot shift. */
+export function fromDayKey(dayKey: DayKey): Date {
+    const [year, month, day] = dayKey.split('-').map(Number);
+    return new Date(year, month - 1, day);
+}
+
 /** '2026-11-30' → { weekday: 'Mon', day: '30' }. */
 export function formatDayLabel(dayKey: DayKey): DayLabel {
-    const [year, month, day] = dayKey.split('-').map(Number);
-    // Local midnight of that day: formatted in the same zone, the weekday cannot shift
-    const date = new Date(year, month - 1, day);
-    return { weekday: weekdayFormat.format(date), day: String(day) };
+    const date = fromDayKey(dayKey);
+    return { weekday: weekdayFormat.format(date), day: String(date.getDate()) };
 }
 
 const MS_PER_MINUTE = 60_000;

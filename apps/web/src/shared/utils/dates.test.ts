@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDayLabel, formatDuration, minutesBetween, toDayKey } from './dates';
+import { addDays, formatDayLabel, formatDuration, fromDayKey, minutesBetween, toDayKey } from './dates';
 
 describe('toDayKey', () => {
     it('pads month and day', () => {
@@ -9,6 +9,32 @@ describe('toDayKey', () => {
     it('just after midnight → the local day, not the UTC one', () => {
         // East of UTC (France), 00:30 local time is still the previous day in UTC
         expect(toDayKey(new Date(2026, 11, 12, 0, 30))).toBe('2026-12-12');
+    });
+});
+
+describe('addDays', () => {
+    it('local midnight of the day after', () => {
+        expect(addDays(new Date(2026, 11, 13, 23, 30), 1)).toEqual(new Date(2026, 11, 14));
+    });
+
+    it('crosses months and years, both ways', () => {
+        expect(toDayKey(addDays(new Date(2026, 11, 31), 1))).toBe('2027-01-01');
+        expect(toDayKey(addDays(new Date(2026, 11, 1), -1))).toBe('2026-11-30');
+    });
+
+    it('across the spring daylight saving change → the next calendar day', () => {
+        // 29 March 2026 lasts 23 hours in Europe: + 24 h would not be the right day everywhere
+        expect(toDayKey(addDays(new Date(2026, 2, 29), 1))).toBe('2026-03-30');
+    });
+});
+
+describe('fromDayKey', () => {
+    it('local midnight of that day', () => {
+        expect(fromDayKey('2026-12-01')).toEqual(new Date(2026, 11, 1));
+    });
+
+    it('round trip with toDayKey', () => {
+        expect(toDayKey(fromDayKey('2027-01-31'))).toBe('2027-01-31');
     });
 });
 

@@ -1,0 +1,34 @@
+@layer components {
+    /* A one-click date; the chosen one is pressed, in the same indigo as the active tab */
+    .date-chip {
+        height: 2rem;
+        padding-inline: 0.875rem;
+        border-radius: 9999px;
+        background: var(--color-surface);
+        box-shadow: inset 0 0 0 1px var(--color-line);
+        font-size: var(--text-label);
+        font-weight: 600;
+        color: var(--color-ink-soft);
+        cursor: pointer;
+        transition:
+            background-color var(--motion-fast),
+            color var(--motion-fast),
+            box-shadow var(--motion-fast);
+    }
+
+    .date-chip:hover {
+        color: var(--color-ink);
+        box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    }
+
+    .date-chip:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    .date-chip[aria-pressed='true'] {
+        background: var(--color-accent-soft);
+        color: var(--color-accent-strong);
+        box-shadow: inset 0 0 0 1.5px var(--color-accent-line);
+    }
+}
