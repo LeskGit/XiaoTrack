@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/load-error';
 import { getErrorMessage } from '@/shared/errors';
 import { useSessions } from '../../queries/sessions.queries';
 import { buildWeek } from '../../utils/buildWeek';
@@ -17,29 +18,17 @@ export default function SessionsList() {
 
     if (isPending) return <SessionsSkeleton />;
 
-    const retryButton = (
-        <button type="button" className="btn btn-secondary" disabled={isFetching} onClick={() => void refetch()}>
-            Retry
-        </button>
-    );
+    const retry = () => void refetch();
 
     // A failed refetch keeps the last list in `data` and also sets `error`:
     // the error takes the whole screen only when there is nothing to show
     if (!sessions) {
-        return (
-            <div className="session-card flex flex-col items-start gap-3 p-5">
-                <p className="text-body text-danger">{getErrorMessage(error, 'sessionsFetch')}</p>
-                {retryButton}
-            </div>
-        );
+        return <LoadError message={getErrorMessage(error, 'sessionsFetch')} onRetry={retry} isRetrying={isFetching} />;
     }
 
     // Otherwise the list stays, with the error above it
     const refreshError = error && (
-        <div role="alert" className="flex items-center justify-between gap-3 rounded-md bg-danger-soft px-4 py-2.5">
-            <p className="text-label text-danger-strong">{getErrorMessage(error, 'sessionsFetch')}</p>
-            {retryButton}
-        </div>
+        <LoadError variant="banner" message={getErrorMessage(error, 'sessionsFetch')} onRetry={retry} isRetrying={isFetching} />
     );
 
     const week = buildWeek(dataUpdatedAt, sessions);
