@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import { ParseIdPipe } from '../common/parse-id.pipe';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { SessionExercisesService } from './session-exercises.service';
 import { AddSessionExerciseDto } from './dto/add-session-exercise.dto';
@@ -13,7 +14,7 @@ export class SessionExercisesController {
     @Post('sessions/:id/exercises')
     addExercise(
         @CurrentUserId() userId: string,
-        @Param('id', ParseUUIDPipe) sessionId: string,
+        @Param('id', ParseIdPipe) sessionId: string,
         @Body() dto: AddSessionExerciseDto,
     ) {
         return this.sessionExercisesService.addExercise(userId, sessionId, dto);
@@ -23,7 +24,7 @@ export class SessionExercisesController {
     @HttpCode(HttpStatus.NO_CONTENT)
     reorderExercises(
         @CurrentUserId() userId: string,
-        @Param('id', ParseUUIDPipe) sessionId: string,
+        @Param('id', ParseIdPipe) sessionId: string,
         @Body() dto: ReorderSessionExercisesDto,
     ) {
         return this.sessionExercisesService.reorderExercises(userId, sessionId, dto);
@@ -32,7 +33,7 @@ export class SessionExercisesController {
     @Patch('session-exercises/:id')
     updateExercise(
         @CurrentUserId() userId: string,
-        @Param('id', ParseUUIDPipe) id: string,
+        @Param('id', ParseIdPipe) id: string,
         @Body() dto: UpdateSessionExerciseDto,
     ) {
         return this.sessionExercisesService.updateExercise(userId, id, dto);
@@ -40,7 +41,7 @@ export class SessionExercisesController {
 
     @Delete('session-exercises/:id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    removeExercise(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    removeExercise(@CurrentUserId() userId: string, @Param('id', ParseIdPipe) id: string) {
         return this.sessionExercisesService.removeExercise(userId, id);
     }
 }

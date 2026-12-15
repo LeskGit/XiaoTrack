@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { ParseIdPipe } from '../common/parse-id.pipe';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { ExercisesService } from './exercises.service';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
@@ -25,7 +26,7 @@ export class ExercisesController {
     @Patch(':id')
     updateExercise(
         @CurrentUserId() userId: string,
-        @Param('id', ParseUUIDPipe) id: string,
+        @Param('id', ParseIdPipe) id: string,
         @Body() dto: UpdateExerciseDto
     ) {
         return this.exercisesService.updateExercise(userId, id, dto);
@@ -34,7 +35,7 @@ export class ExercisesController {
     @Patch(':id/preferences')
     updateExercisePreferences(
         @CurrentUserId() userId: string,
-        @Param('id', ParseUUIDPipe) id: string,
+        @Param('id', ParseIdPipe) id: string,
         @Body() dto: UpdatePreferencesDto
     ) {
         return this.exercisesService.updatePreferences(userId, id, dto);

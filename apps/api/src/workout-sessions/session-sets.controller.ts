@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import { ParseIdPipe } from '../common/parse-id.pipe';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { SessionSetsService } from './session-sets.service';
 import { SetTargetsDto } from './dto/set-targets.dto';
@@ -12,7 +13,7 @@ export class SessionSetsController {
     @Post('session-exercises/:id/sets')
     addSet(
         @CurrentUserId() userId: string,
-        @Param('id', ParseUUIDPipe) sessionExerciseId: string,
+        @Param('id', ParseIdPipe) sessionExerciseId: string,
         @Body() dto: SetTargetsDto,
     ) {
         return this.sessionSetsService.addSet(userId, sessionExerciseId, dto);
@@ -21,7 +22,7 @@ export class SessionSetsController {
     @Patch('session-sets/:id')
     updateSet(
         @CurrentUserId() userId: string,
-        @Param('id', ParseUUIDPipe) id: string,
+        @Param('id', ParseIdPipe) id: string,
         @Body() dto: UpdateSetDto,
     ) {
         return this.sessionSetsService.updateSet(userId, id, dto);
@@ -29,7 +30,7 @@ export class SessionSetsController {
 
     @Delete('session-sets/:id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    removeSet(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    removeSet(@CurrentUserId() userId: string, @Param('id', ParseIdPipe) id: string) {
         return this.sessionSetsService.removeSet(userId, id);
     }
 }

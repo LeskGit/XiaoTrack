@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import { ParseIdPipe } from '../common/parse-id.pipe';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
 import { FinishSessionDto } from './dto/finish-session.dto';
@@ -20,14 +21,14 @@ export class WorkoutSessionsController {
     }
 
     @Get(':id')
-    findSession(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    findSession(@CurrentUserId() userId: string, @Param('id', ParseIdPipe) id: string) {
         return this.sessionService.findSession(userId, id);
     }
 
     @Patch(':id')
     updateSession(
         @CurrentUserId() userId: string,
-        @Param('id', ParseUUIDPipe) id: string,
+        @Param('id', ParseIdPipe) id: string,
         @Body() dto: UpdateSessionDto,
     ) {
         return this.sessionService.updateSession(userId, id, dto);
@@ -36,14 +37,14 @@ export class WorkoutSessionsController {
     // 204: nothing to send back, the front knows what it deleted
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    deleteSession(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    deleteSession(@CurrentUserId() userId: string, @Param('id', ParseIdPipe) id: string) {
         return this.sessionService.deleteSession(userId, id);
     }
 
     // Transitions create nothing: 200, not the 201 a POST returns by default
     @Post(':id/start')
     @HttpCode(HttpStatus.OK)
-    startSession(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    startSession(@CurrentUserId() userId: string, @Param('id', ParseIdPipe) id: string) {
         return this.sessionService.startSession(userId, id);
     }
 
@@ -51,7 +52,7 @@ export class WorkoutSessionsController {
     @HttpCode(HttpStatus.OK)
     finishSession(
         @CurrentUserId() userId: string,
-        @Param('id', ParseUUIDPipe) id: string,
+        @Param('id', ParseIdPipe) id: string,
         @Body() dto: FinishSessionDto,
     ) {
         return this.sessionService.finishSession(userId, id, dto);
@@ -59,7 +60,7 @@ export class WorkoutSessionsController {
 
     @Post(':id/reopen')
     @HttpCode(HttpStatus.OK)
-    reopenSession(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    reopenSession(@CurrentUserId() userId: string, @Param('id', ParseIdPipe) id: string) {
         return this.sessionService.reopenSession(userId, id);
     }
 }
