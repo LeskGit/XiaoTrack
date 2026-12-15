@@ -1,7 +1,7 @@
 # Workouts — Plan de développement, étape 1 (séances libres)
 
 > **Pour qui** : toi, clavier en main. **Spec de référence** : [`00-cadrage-v1.md`](00-cadrage-v1.md) (les renvois `§` sans autre précision pointent vers lui). **Modèle** : [`mcd-v1.md`](mcd-v1.md). **Architecture du front** : [`02-architecture-front.md`](02-architecture-front.md) (renvois `archi §`).
-> **État au 2026-12-12** : phases 0 à 5 **terminées** (base, API Exercises, API Sessions, migration vers `features/`, contrats partagés, socle front). Prochaine : phase 6. Phases 3 à 11 réécrites le 2026-12-03 d'après l'architecture du front ; elles remplacent les anciennes phases 3 à 6.
+> **État au 2026-12-15** : phases 0 à 6 **terminées** (base, API Exercises, API Sessions, migration vers `features/`, contrats partagés, socle front, liste et création). Phase 7 en cours : étape 1 faite. Phases 3 à 11 réécrites le 2026-12-03 d'après l'architecture du front ; elles remplacent les anciennes phases 3 à 6.
 > **Règle d'or** : chaque étape laisse une app **qui compile et qui tourne**. Ne passe à l'étape suivante que quand le « Terminé quand » est vrai. Un commit par étape.
 > **Pas de corrigé** : chaque étape dit *quoi* faire, *où*, *quel piège* éviter et *comment savoir que c'est fini*. Le *comment* est à toi.
 > **Qui écrit quoi** (règle de `CLAUDE.md`) : tu codes la logique. Le rangement (déplacements de fichiers, imports), la configuration du monorepo, le balisage et le style peuvent être écrits par Claude ; ces étapes sont marquées **[rangement]** ou **[config]**.
@@ -214,6 +214,15 @@ Le détail de ces phases est dans l'historique git (`git log -- docs/workouts/01
   - champ vide = `null`, distance jamais à 0 (`utils/setInput.ts`, testé) ;
   - les champs dépendent du `measureType` (archi §4.3).
 - **Terminé quand** : préparer une séance de 2 exercices (un `REPS_WEIGHT`, un `DURATION_DISTANCE`), recharger la page sans rien perdre, puis la démarrer.
+
+### Étapes
+
+1. ✅ **L'aiguillage** (2026-12-15) : `SessionScreen` lit la séance puis aiguille sur le statut avec `assertNever` (`shared/utils`) vers `PlannedSession`, `LiveSession`, `DoneSession` et `SkippedSession` (titre seul pour l'instant). Ordre des gardes : chargement (`SessionSkeleton`) → 404 → pas de données (`LoadError`) → la vue, avec le bandeau `LoadError` si un rechargement échoue. Le 404 passe avant les données : une séance supprimée ailleurs ne reste pas modifiable. `NotFound` générique (`components/not-found`, `fullPage` hors du cadre), aussi branché sur une route `*` hors du cadre. `MainContent` n'a plus `content-start` : la racine d'une page fait au moins la hauteur de la zone. Côté API, `ParseIdPipe` (`common/`) : un id mal formé répond 404 comme un id inconnu.
+2. **L'en-tête de `PlannedSession`** : titre et date modifiables (à la sortie du champ), « N exercises · N sets », Start et bandeau 409.
+3. **Les cartes en accordéon** (une seule ouverte) : repos, consigne, retirer l'exercice.
+4. **Les séries cibles** : `SetTargetRow` + `SetTargetFields`, `utils/setInput.ts` testé, fourchette de reps, ajouter / retirer une série.
+5. **`ExercisePickerDialog`** : `utils/exerciseList.ts` testé, filtres, recherche, nombre de séries.
+6. **Vérification** : le « Terminé quand » dans le navigateur.
 
 ## Phase 8 — La séance en cours
 
