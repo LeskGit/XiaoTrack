@@ -1,4 +1,5 @@
 import type { Jsonify, SessionDetail } from '@xiaotrack/contracts';
+import SessionTitle from '../SessionTitle';
 
 type DoneSessionProps = {
     readonly session: Jsonify<SessionDetail>;
@@ -6,5 +7,5 @@ type DoneSessionProps = {
 
 /** The finished session, read-only: the summary and Correct. */
 export default function DoneSession({ session }: DoneSessionProps) {
-    return <h2 className="text-heading font-semibold text-ink">{session.title}</h2>;
+    return <SessionTitle sessionId={session.id} title={session.title} editable={false} />;
 }

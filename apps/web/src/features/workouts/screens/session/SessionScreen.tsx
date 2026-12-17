@@ -15,7 +15,7 @@ import PlannedSession from "./planned/PlannedSession";
 export default function SessionScreen() {
     
     const { id = '' } = useParams<'id'>();
-    const { data: session, isPending, error, refetch, isFetching } = useSession(id);
+    const { data: session, isPending, error, refetch, isFetching, dataUpdatedAt } = useSession(id);
 
     if (isPending) { return <SessionSkeleton /> };
 
@@ -38,20 +38,20 @@ export default function SessionScreen() {
     };
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-1 flex-col gap-6">
             {error && (
                 <LoadError variant="banner" message={getErrorMessage(error, 'sessionFetch')} onRetry={retry} isRetrying={isFetching} />
             )}
-            {renderView(session)}
+            {renderView(session, dataUpdatedAt)}
         </div>
     );
 }
 
-// Drive the screen according to the session status
-function renderView(session: Jsonify<SessionDetail>) {
+// Drive the screen according to the session status. `now` is the last fetch time, so rendering stays pure
+function renderView(session: Jsonify<SessionDetail>, now: number) {
     switch (session.status) {
         case SessionStatus.Planned:
-            return <PlannedSession session={session} />;
+            return <PlannedSession session={session} now={now} />;
         case SessionStatus.InProgress:
             return <LiveSession session={session} />;
         case SessionStatus.Done:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, formatDayLabel, formatDuration, fromDayKey, minutesBetween, toDayKey } from './dates';
+import { addDays, formatDayLabel, formatDuration, formatRelativeDay, fromDayKey, minutesBetween, toDayKey } from './dates';
 
 describe('toDayKey', () => {
     it('pads month and day', () => {
@@ -67,5 +67,25 @@ describe('formatDuration', () => {
         [125, '2 h 05'],
     ])('%i → %s', (minutes, expected) => {
         expect(formatDuration(minutes)).toBe(expected);
+    });
+});
+
+describe('formatRelativeDay', () => {
+    // Sunday 29 November 2026, mid-afternoon local time
+    const now = new Date(2026, 10, 29, 15, 0).getTime();
+
+    it('today, tomorrow and yesterday get a word', () => {
+        expect(formatRelativeDay('2026-11-29', now)).toBe('Today · Sun 29 Nov');
+        expect(formatRelativeDay('2026-11-30', now)).toBe('Tomorrow · Mon 30 Nov');
+        expect(formatRelativeDay('2026-11-28', now)).toBe('Yesterday · Sat 28 Nov');
+    });
+
+    it('any other day: the date alone', () => {
+        expect(formatRelativeDay('2026-12-03', now)).toBe('Thu 3 Dec');
+    });
+
+    it('tomorrow across a month end, late in the evening', () => {
+        const lastDay = new Date(2026, 10, 30, 23, 30).getTime();
+        expect(formatRelativeDay('2026-12-01', lastDay)).toBe('Tomorrow · Tue 1 Dec');
     });
 });

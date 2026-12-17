@@ -37,6 +37,23 @@ export function formatDayLabel(dayKey: DayKey): DayLabel {
     return { weekday: weekdayFormat.format(date), day: String(date.getDate()) };
 }
 
+// en-GB writes "Mon 30 Nov": weekday, day, then month
+const shortDateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
+/** '2026-11-30' seen on 29 Nov → 'Tomorrow · Mon 30 Nov'. Only yesterday, today and tomorrow get a word. */
+export function formatRelativeDay(dayKey: DayKey, now: number): string {
+    const today = new Date(now);
+    // Compared as day keys, not as dates: exact, whatever the time of day
+    const words: Record<DayKey, string> = {
+        [toDayKey(addDays(today, -1))]: 'Yesterday',
+        [toDayKey(today)]: 'Today',
+        [toDayKey(addDays(today, 1))]: 'Tomorrow',
+    };
+    const formatted = shortDateFormat.format(fromDayKey(dayKey));
+    const word = words[dayKey];
+    return word ? `${word} · ${formatted}` : formatted;
+}
+
 const MS_PER_MINUTE = 60_000;
 
 /** Whole minutes from an ISO instant to a time in ms. Never negative: server and browser clocks can differ. */

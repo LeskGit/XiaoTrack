@@ -1,0 +1,30 @@
+@layer components {
+    /* Stuck to the bottom of the scrolling area, so Start stays in reach under a long plan */
+    .start-dock {
+        position: sticky;
+        bottom: 1rem;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: auto;
+    }
+
+    .start-dock .btn {
+        width: 100%;
+    }
+
+    /* Amber: the colour of "in progress" everywhere in Workouts */
+    .start-dock-conflict {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid color-mix(in oklch, var(--color-warning) 35%, transparent);
+        border-radius: var(--radius-md);
+        background-color: var(--color-warning-soft);
+        color: var(--color-warning-strong);
+        font-size: var(--text-label);
+        box-shadow: var(--shadow-float);
+    }
+}
