@@ -15,3 +15,6 @@ export { default as AlertIcon } from '@/assets/icons/alert.svg?react'
 export { default as SearchIcon } from '@/assets/icons/search.svg?react'
 export { default as XIcon } from '@/assets/icons/x.svg?react'
 export { default as PlayIcon } from '@/assets/icons/play.svg?react'
+
+export { default as MinusIcon } from '@/assets/icons/minus.svg?react'
+export { default as ChevronDownIcon } from '@/assets/icons/chevron-down.svg?react'

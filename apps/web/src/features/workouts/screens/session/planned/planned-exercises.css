@@ -1,0 +1,184 @@
+@layer components {
+    /* The list measures its own width, not the window's: the sidebar and the page padding vary */
+    .planned-exercises {
+        container: planned-exercises / inline-size;
+    }
+
+    .planned-exercises-grid {
+        display: grid;
+        gap: 0.625rem;
+    }
+
+    .planned-exercise {
+        border-radius: var(--radius-lg);
+        background-color: var(--color-surface);
+        box-shadow: var(--shadow-card);
+        transition: box-shadow var(--motion-fast);
+    }
+
+    .planned-exercise:hover {
+        box-shadow: var(--shadow-card-hover);
+    }
+
+    .planned-exercise-head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        min-height: 4.75rem;
+        padding: 0.875rem 1rem;
+        border-radius: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    /* Inside the card, so its rounded corners don't cut the ring */
+    .planned-exercise-head:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: -2px;
+    }
+
+    .planned-exercise-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.125rem;
+        min-width: 0;
+    }
+
+    .planned-exercise-name {
+        overflow: hidden;
+        font-size: var(--text-title);
+        font-weight: 600;
+        color: var(--color-ink);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .planned-exercise-summary {
+        font-size: var(--text-label);
+        color: var(--color-ink-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .planned-exercise-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.375rem;
+        margin-top: 0.5rem;
+    }
+
+    .planned-exercise-pills:empty {
+        display: none;
+    }
+
+    /* Dashed: a target, not a result yet (the live screen fills them in) */
+    .planned-exercise-pill {
+        display: inline-grid;
+        place-items: center;
+        min-width: 2.75rem;
+        height: 1.75rem;
+        padding: 0 0.625rem;
+        border: 1.5px dashed var(--color-line-strong);
+        border-radius: 9999px;
+        font-size: var(--text-label);
+        font-weight: 600;
+        color: var(--color-ink-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .planned-exercise-chevron {
+        display: flex;
+        flex-shrink: 0;
+        color: var(--color-ink-muted);
+        transition: rotate var(--motion-base);
+    }
+
+    .planned-exercise-detail {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: var(--radius-lg);
+        background-color: var(--color-surface);
+        box-shadow: var(--shadow-card);
+    }
+
+    .planned-exercise-detail-head {
+        display: none;
+    }
+
+    .planned-exercise-fields {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    /* ── Narrow: an accordion. The open card and its detail read as one card ── */
+    .planned-exercise.is-open {
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .planned-exercise.is-open .planned-exercise-chevron {
+        rotate: 180deg;
+    }
+
+    /* The detail says it all in full: the pills would repeat it */
+    .planned-exercise.is-open .planned-exercise-pills {
+        display: none;
+    }
+
+    /* Pulled up over the grid gap, so it sticks to its card */
+    .planned-exercise.is-open + .planned-exercise-detail {
+        margin-top: -0.625rem;
+        border-top: 1px solid var(--color-line);
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    /* ── Wide: the list on the left, the open exercise on the right ── */
+    @container planned-exercises (min-width: 46rem) {
+        /* One row per card, then a flexible last row: the detail spans them all, and its extra
+           height goes into that last row instead of stretching the cards' rows */
+        .planned-exercises-grid {
+            grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
+            grid-template-rows: repeat(var(--card-count), auto) 1fr;
+            align-items: start;
+            column-gap: 1.25rem;
+        }
+
+        .planned-exercise {
+            grid-column: 1;
+        }
+
+        .planned-exercise.is-open {
+            border-radius: var(--radius-lg);
+            box-shadow: 0 0 0 2px var(--color-accent), var(--shadow-card-hover);
+        }
+
+        .planned-exercise.is-open .planned-exercise-pills {
+            display: flex;
+        }
+
+        .planned-exercise-chevron {
+            display: none;
+        }
+
+        /* Stays in view while a long list scrolls */
+        .planned-exercise.is-open + .planned-exercise-detail {
+            position: sticky;
+            top: 1rem;
+            grid-column: 2;
+            grid-row: 1 / -1;
+            gap: 1.25rem;
+            margin-top: 0;
+            padding: 1.5rem;
+            border-top: 0;
+            border-radius: var(--radius-lg);
+        }
+
+        .planned-exercise-detail-head {
+            display: block;
+        }
+    }
+}

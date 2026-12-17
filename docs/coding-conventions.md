@@ -375,7 +375,8 @@ Réservé aux choses **transversales sans dépendance UI** : types utilitaires, 
 | `shared/errors/` | Classement et catalogue des messages d'erreur (voir §7.6). |
 | `shared/styles/` | Maps de classes Tailwind et de tons (`sizeMapTW`, `domainToneMap`). |
 | `shared/types/` | Types et « enums » transversaux (`MainDomain`, `AuthDomain`, `RouteConfig`, `DisplayMode`...). |
-| `shared/utils/` | Helpers purs (`prefersReducedMotion`...). |
+| `shared/utils/` | Helpers purs (`prefersReducedMotion`, `createDebouncer`...). |
+| `shared/hooks/` | Hooks React génériques, sans UI ni domaine (`useDebouncedCallback`). Leur logique testable vit dans `shared/utils/` (ajouté le 2026-12-17). |
 
 ### 7.6 Gestion des erreurs
 
